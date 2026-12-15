@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: "Segoe UI", sans-serif; width: 310px; margin: 0; padding: 14px; background: #f8fafc; color: #0f172a; }
+    h2 { margin: 0 0 4px; font-size: 15px; color: #0f766e; }
+    p { margin: 0 0 12px; font-size: 12px; color: #64748b; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .btn { width: 100%; border: none; border-radius: 7px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    select { width: 100%; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; margin-top: 4px; }
+    #status { font-size: 12px; margin-top: 8px; padding: 8px; border-radius: 6px; display: none; }
+    #status.ok { display: block; background: #ccfbf1; color: #0f514b; }
+    #status.err { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <h2>SIRENA ↔ Buku ERM</h2>
+  <p>Sinkronisasi Data Pasien BNNK Ciamis (Port 3697)</p>
+
+  <div class="card">
+    <strong style="font-size:12.5px;">1. SIRENA → Buku ERM</strong>
+    <button id="btnPull" class="btn btn-primary">Ambil dari Halaman SIRENA</button>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:12.5px;">2. Buku ERM → SIRENA (Auto-Fill)</strong>
+    <select id="ermPatients"></select>
+    <button id="btnPush" class="btn btn-secondary">Isi Halaman SIRENA dari ERM</button>
+  </div>
+
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -797,6 +797,7 @@ function bindEvents() {
     }
   });
 
+  el('btnSirenaModal').addEventListener('click', () => openModal('sirenaModal'));
   el('btnExport').addEventListener('click', () => {
     window.location.href = '/api/export';
   });

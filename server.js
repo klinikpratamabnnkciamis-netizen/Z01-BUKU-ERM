@@ -59,6 +59,9 @@ function sendJson(res, statusCode, payload) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
   });
   res.end(body);
 }
@@ -107,6 +110,92 @@ function sanitizeText(val) {
 function handleApi(req, res, urlObj) {
   const pathname = urlObj.pathname;
   const method = req.method;
+
+  if (method === 'OPTIONS') {
+    return sendJson(res, 204, {});
+  }
+
+  if (method === 'POST' && pathname === '/api/sync/sirena') {
+    return parseBody(req)
+      .then((body) => {
+        const nama = sanitizeText(body.nama);
+        if (!nama) {
+          return sendJson(res, 400, { error: 'Nama pasien dari SIRENA tidak terbaca.' });
+        }
+        const patients = readJson(PATIENTS_FILE);
+        const noRmInput = sanitizeText(body.noRm);
+        const nikInput = sanitizeText(body.nik);
+        const now = new Date().toISOString();
+
+        let idx = -1;
+        if (noRmInput) {
+          idx = patients.findIndex((p) => String(p.noRm).toLowerCase() === noRmInput.toLowerCase());
+        }
+        if (idx === -1 && nikInput) {
+          idx = patients.findIndex((p) => String(p.nik) === nikInput);
+        }
+
+        const patientPayload = {
+          noRm: noRmInput || (idx !== -1 ? patients[idx].noRm : generateNextNoRm(patients)),
+          nik: nikInput,
+          nama,
+          tanggalLahir: sanitizeText(body.tanggalLahir),
+          jenisKelamin: sanitizeText(body.jenisKelamin).toLowerCase().includes('perempuan') ? 'P' : 'L',
+          telepon: sanitizeText(body.telepon),
+          alamat: sanitizeText(body.alamat),
+          golonganDarah: sanitizeText(body.golonganDarah),
+          alergi: sanitizeText(body.alergi),
+          updatedAt: now,
+        };
+
+        let patient;
+        if (idx === -1) {
+          patient = { id: crypto.randomUUID(), ...patientPayload, createdAt: now };
+          patients.push(patient);
+        } else {
+          patient = { ...patients[idx], ...patientPayload };
+          patients[idx] = patient;
+        }
+        writeJson(PATIENTS_FILE, patients);
+
+        // Sinkronkan juga field tambahan ke Form Registrasi (form-03)
+        const forms = readJson(FORMS_FILE);
+        const regIdx = forms.findIndex((f) => f.patientId === patient.id && f.formKey === 'form-03');
+        const regData = {
+          ...(regIdx !== -1 ? forms[regIdx].data : {}),
+          noId: nikInput,
+          namaIbu: sanitizeText(body.namaIbu),
+          namaAyah: sanitizeText(body.namaAyah),
+          tempatTglLahir: [sanitizeText(body.tempatLahir), sanitizeText(body.tanggalLahir)].filter(Boolean).join(', '),
+          agama: sanitizeText(body.agama),
+          suku: sanitizeText(body.suku),
+          statusMenikah: sanitizeText(body.statusMenikah),
+          pekerjaan: sanitizeText(body.pekerjaan),
+          penanggungJawab: sanitizeText(body.hubunganKeluarga),
+          namaPenanggungJawab: sanitizeText(body.namaKeluarga),
+        };
+        if (regIdx === -1) {
+          forms.push({
+            id: crypto.randomUUID(),
+            patientId: patient.id,
+            formKey: 'form-03',
+            data: regData,
+            createdAt: now,
+            updatedAt: now,
+          });
+        } else {
+          forms[regIdx] = { ...forms[regIdx], data: regData, updatedAt: now };
+        }
+        writeJson(FORMS_FILE, forms);
+
+        return sendJson(res, 200, {
+          ok: true,
+          action: idx === -1 ? 'created' : 'updated',
+          patient,
+        });
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+  }
 
   if (method === 'GET' && pathname === '/api/health') {
     return sendJson(res, 200, {

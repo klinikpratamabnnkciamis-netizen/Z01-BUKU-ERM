@@ -36,6 +36,7 @@
       <nav id="formNav" class="form-nav" aria-label="Daftar Formulir"></nav>
 
       <div class="sidebar-footer">
+        <button id="btnSirenaModal" class="btn btn-primary btn-sm" title="Sinkronisasi dengan SIRENA BNN">SIRENA</button>
         <button id="btnExport" class="btn btn-ghost btn-sm" title="Unduh backup JSON">Backup</button>
         <label class="btn btn-ghost btn-sm" title="Pulihkan dari file JSON">
           Restore
@@ -246,6 +247,33 @@
           <button type="submit" class="btn btn-primary">Simpan Kunjungan</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Sinkron SIRENA -->
+  <div id="sirenaModal" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Sinkronisasi SIRENA (sirena.bnn.go.id)</h3>
+        <button type="button" class="btn-icon" data-close-modal="sirenaModal">&times;</button>
+      </div>
+      <div style="font-size:13px;line-height:1.55;">
+        <p style="margin-top:0;">Karena <strong>sirena.bnn.go.id</strong> memakai login sesi browser, sinkronisasi dua arah berjalan aman lewat ekstensi Edge/Chrome yang sudah disediakan di folder proyek:</p>
+        <ol style="padding-left:18px;">
+          <li>Buka tab <strong>Extensions</strong> di Edge (<code>edge://extensions</code>) atau Chrome (<code>chrome://extensions</code>).</li>
+          <li>Aktifkan <strong>Developer mode</strong>.</li>
+          <li>Klik <strong>Load unpacked</strong> dan pilih folder:<br/><code>C:\Users\BNN\.gemini\antigravity\scratch\Z01-BUKU-ERM\sirena-extension</code></li>
+          <li>Buka halaman pasien di <strong>sirena.bnn.go.id</strong> (seperti tab SIRENA yang sedang aktif), klik ikon ekstensi <strong>SIRENA ↔ Buku ERM</strong>:
+            <ul>
+              <li><strong>Ambil dari Halaman SIRENA</strong> → otomatis masuk ke Buku ERM &amp; Form Registrasi.</li>
+              <li><strong>Isi Halaman SIRENA dari ERM</strong> → otomatis mengisi form SIRENA.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="sirenaModal">Tutup</button>
+      </div>
     </div>
   </div>
 

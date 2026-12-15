@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "SIRENA <-> Buku ERM Sync",
+  "version": "1.0.0",
+  "description": "Sinkronisasi data pasien antara SIRENA BNN (sirena.bnn.go.id) dan Buku ERM Klinik Pratama BNNK Ciamis.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": [
+    "https://sirena.bnn.go.id/*",
+    "http://127.0.0.1:3697/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sinkron SIRENA <-> Buku ERM"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://sirena.bnn.go.id/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
