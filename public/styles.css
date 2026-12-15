@@ -1229,3 +1229,18 @@ body {
 .erm-cover-visual.cover-female .erm-cover-footer-tag {
   color: #9d174d;
 }
+
+.erm-cover-clinic-info {
+  width: 100%;
+  border-top: 1.5px solid rgba(15, 23, 42, 0.2);
+  padding-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.erm-cover-clinic-info strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}

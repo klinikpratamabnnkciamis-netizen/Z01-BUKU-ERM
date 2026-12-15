@@ -482,8 +482,10 @@ function renderCoverHtml(patient) {
         <span>NAMA KLIEN / PASIEN</span>
         <h2>${escapeHtml(patient.nama || '-')}</h2>
       </div>
-      <div class="erm-cover-footer-tag">
-        ${isFemale ? 'PEREMPUAN' : 'LAKI-LAKI'} • RAHASIA
+      <div class="erm-cover-clinic-info">
+        <strong>KLINIK PRATAMA "BNNK CIAMIS"</strong>
+        <div>Jalan Mr. Iwa Kusumasumantri Blok. 12 Kertasari Ciamis 46213</div>
+        <div>Telepon : (0265) 771899 / Faximili : (0265) 775093 • e-mail : klinikpratamabnnkciamis@gmail.com</div>
       </div>
     </div>
   `;
@@ -493,6 +495,13 @@ function renderActiveForm() {
   if (!state.selectedPatientId) return;
   const schema = getActiveSchema(state.activeFormKey);
   const activePatient = state.patients.find((p) => p.id === state.selectedPatientId);
+  const isCover = schema.specialType === 'cover';
+
+  const kopEl = document.querySelector('.doc-kop');
+  const formHeaderEl = document.querySelector('.doc-form-header');
+  if (kopEl) kopEl.classList.toggle('hidden', isCover);
+  if (formHeaderEl) formHeaderEl.classList.toggle('hidden', isCover);
+
   renderPatientStripForSchema(activePatient, schema);
   const savedRecord = state.formsByKey[schema.key];
   const savedData = (savedRecord && savedRecord.data) || {};
