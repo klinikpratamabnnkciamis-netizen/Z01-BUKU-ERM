@@ -9,6 +9,80 @@
 </head>
 <body>
   <div class="app-shell">
+    <main class="main-content">
+      <div id="emptyState" class="empty-state no-print">
+        <div class="empty-card">
+          <h2>Selamat Datang di Buku ERM</h2>
+          <p>Pilih pasien di sebelah kanan atau daftarkan pasien baru untuk mengisi 17 formulir Rekam Medis, melihat <strong>Review Kertas (A4/F4)</strong>, dan ekspor ke <strong>PDF</strong>.</p>
+          <button id="btnEmptyNewPatient" class="btn btn-primary">+ Daftarkan Pasien Baru</button>
+        </div>
+      </div>
+
+      <section id="patientWorkspace" class="workspace hidden">
+        <div class="workspace-toolbar no-print">
+          <div class="toolbar-patient">
+            <span id="detailNoRm" class="rm-badge">RM-0001</span>
+            <strong id="detailNama">-</strong>
+            <span id="detailAlergiBadge" class="allergy-badge hidden">Alergi: -</span>
+            <button id="btnEditPatient" class="btn btn-ghost btn-xs">Edit Pasien</button>
+            <button id="btnDeletePatient" class="btn btn-danger-ghost btn-xs">Hapus</button>
+          </div>
+          <div class="toolbar-print">
+            <label class="paper-select-wrap">
+              <span>Kertas:</span>
+              <select id="paperSizeSelect" class="input input-compact">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 (215 × 330 mm)</option>
+              </select>
+            </label>
+            <button id="btnReviewPaper" class="btn btn-secondary">Review Kertas</button>
+            <button id="btnPdf" class="btn btn-primary">PDF</button>
+          </div>
+        </div>
+
+        <div id="paperContainer" class="paper-container">
+          <article id="paperSheet" class="paper-sheet paper-a4">
+            <div class="corner-box corner-tl" aria-hidden="true"></div>
+            <div class="corner-box corner-tr" aria-hidden="true"></div>
+            <div class="punch-margin-guide no-print" title="Space sisi kanan 2,5 cm untuk pembolong kertas">
+              <span>Pembolong Kertas (2,5 cm)</span>
+            </div>
+
+            <header class="doc-kop">
+              <div class="doc-kop-title">
+                <h2>KLINIK PRATAMA "BNNK CIAMIS"</h2>
+                <p>Jalan Mr. Iwa Kusumasumantri Blok. 12 Kertasari Ciamis 46213</p>
+                <p>Telepon : (0265) 771899 / Faximili : (0265) 775093 • e-mail : klinikpratamabnnkciamis@gmail.com</p>
+              </div>
+              <div class="doc-kop-meta no-print">
+                <div><strong>Kertas:</strong> <span id="docPaperLabel">A4</span></div>
+              </div>
+            </header>
+
+            <div id="docPatientStrip" class="doc-patient-strip"></div>
+
+            <div class="doc-form-header">
+              <h3 id="activeFormTitle">-</h3>
+              <span id="activeFormSavedAt" class="saved-badge no-print">Belum disimpan</span>
+            </div>
+
+            <div id="formBody" class="form-body"></div>
+
+            <div id="visitSection" class="visit-section hidden">
+              <div class="visits-toolbar no-print">
+                <h4>Riwayat Kunjungan &amp; Pemeriksaan (SOAP)</h4>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input id="searchVisit" type="search" class="input input-sm" placeholder="Filter diagnosa, keluhan..." />
+                  <button id="btnNewVisit" class="btn btn-primary btn-sm">+ Catat Kunjungan</button>
+                </div>
+              </div>
+              <div id="visitList" class="visit-list"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
     <aside class="sidebar no-print">
       <div class="brand">
         <div class="brand-badge">ERM</div>
@@ -45,79 +119,6 @@
         <button id="btnUpdate" class="btn btn-ghost btn-sm" title="Tarik pembaruan dari GitHub">Update</button>
       </div>
     </aside>
-
-    <main class="main-content">
-      <div id="emptyState" class="empty-state no-print">
-        <div class="empty-card">
-          <h2>Selamat Datang di Buku ERM</h2>
-          <p>Pilih pasien di sebelah kiri atau daftarkan pasien baru untuk mengisi 17 formulir Rekam Medis, melihat <strong>Review Kertas (A4/F4)</strong>, dan ekspor ke <strong>PDF</strong>.</p>
-          <button id="btnEmptyNewPatient" class="btn btn-primary">+ Daftarkan Pasien Baru</button>
-        </div>
-      </div>
-
-      <section id="patientWorkspace" class="workspace hidden">
-        <div class="workspace-toolbar no-print">
-          <div class="toolbar-patient">
-            <span id="detailNoRm" class="rm-badge">RM-0001</span>
-            <strong id="detailNama">-</strong>
-            <span id="detailAlergiBadge" class="allergy-badge hidden">Alergi: -</span>
-            <button id="btnEditPatient" class="btn btn-ghost btn-xs">Edit Pasien</button>
-            <button id="btnDeletePatient" class="btn btn-danger-ghost btn-xs">Hapus</button>
-          </div>
-          <div class="toolbar-print">
-            <label class="paper-select-wrap">
-              <span>Kertas:</span>
-              <select id="paperSizeSelect" class="input input-compact">
-                <option value="A4">A4 (210 × 297 mm)</option>
-                <option value="F4">F4 (215 × 330 mm)</option>
-              </select>
-            </label>
-            <button id="btnReviewPaper" class="btn btn-secondary">Review Kertas</button>
-            <button id="btnPdf" class="btn btn-primary">PDF</button>
-          </div>
-        </div>
-
-        <div id="paperContainer" class="paper-container">
-          <article id="paperSheet" class="paper-sheet paper-a4">
-            <div class="punch-margin-guide no-print" title="Space sisi kanan 2,5 cm untuk pembolong kertas">
-              <span>Pembolong Kertas (2,5 cm)</span>
-            </div>
-
-            <header class="doc-kop">
-              <div class="doc-kop-title">
-                <h2>KLINIK PRATAMA "BNNK CIAMIS"</h2>
-                <p>Jalan Mr. Iwa Kusumasumantri Blok. 12 Kertasari Ciamis 46213</p>
-                <p>Telepon : (0265) 771899 / Faximili : (0265) 775093 • e-mail : klinikpratamabnnkciamis@gmail.com</p>
-              </div>
-              <div class="doc-kop-meta">
-                <div><strong>No. RM:</strong> <span id="docNoRm">-</span></div>
-                <div><strong>Kertas:</strong> <span id="docPaperLabel">A4</span></div>
-              </div>
-            </header>
-
-            <div id="docPatientStrip" class="doc-patient-strip"></div>
-
-            <div class="doc-form-header">
-              <h3 id="activeFormTitle">-</h3>
-              <span id="activeFormSavedAt" class="saved-badge no-print">Belum disimpan</span>
-            </div>
-
-            <div id="formBody" class="form-body"></div>
-
-            <div id="visitSection" class="visit-section hidden">
-              <div class="visits-toolbar no-print">
-                <h4>Riwayat Kunjungan &amp; Pemeriksaan (SOAP)</h4>
-                <div style="display:flex;gap:8px;align-items:center;">
-                  <input id="searchVisit" type="search" class="input input-sm" placeholder="Filter diagnosa, keluhan..." />
-                  <button id="btnNewVisit" class="btn btn-primary btn-sm">+ Catat Kunjungan</button>
-                </div>
-              </div>
-              <div id="visitList" class="visit-list"></div>
-            </div>
-          </article>
-        </div>
-      </section>
-    </main>
   </div>
 
   <!-- Modal Pasien -->

@@ -163,7 +163,6 @@ async function selectPatient(id) {
 function renderPatientDetail(p) {
   el('detailNoRm').textContent = p.noRm;
   el('detailNama').textContent = p.nama;
-  el('docNoRm').textContent = p.noRm;
 
   const alergiBadge = el('detailAlergiBadge');
   if (p.alergi && p.alergi.toLowerCase() !== 'tidak ada') {
@@ -174,12 +173,13 @@ function renderPatientDetail(p) {
   }
 
   el('docPatientStrip').innerHTML = `
+    <div><strong>No. RM:</strong> ${escapeHtml(p.noRm)}</div>
     <div><strong>Nama:</strong> ${escapeHtml(p.nama)}</div>
     <div><strong>JK / Umur:</strong> ${p.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki'} / ${calcAge(p.tanggalLahir)}</div>
     <div><strong>NIK:</strong> ${escapeHtml(p.nik || '-')}</div>
     <div><strong>Tgl Lahir:</strong> ${escapeHtml(p.tanggalLahir || '-')}</div>
     <div><strong>Telepon:</strong> ${escapeHtml(p.telepon || '-')}</div>
-    <div><strong>Alamat:</strong> ${escapeHtml(p.alamat || '-')}</div>
+    <div style="grid-column: span 3;"><strong>Alamat:</strong> ${escapeHtml(p.alamat || '-')}</div>
   `;
 }
 

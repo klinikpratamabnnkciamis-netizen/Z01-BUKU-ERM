@@ -30,13 +30,13 @@ body {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 310px 1fr;
+  grid-template-columns: 1fr 310px;
   min-height: 100vh;
 }
 
 .sidebar {
   background: var(--surface);
-  border-right: 1px solid var(--border);
+  border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -289,6 +289,25 @@ body {
 .paper-container.review-mode .paper-sheet.paper-f4 {
   width: 215mm;
   min-height: 330mm;
+}
+
+.corner-box {
+  position: absolute;
+  top: 6mm;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--primary);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.corner-tl {
+  left: 6mm;
+}
+
+.corner-tr {
+  right: 6mm;
 }
 
 .punch-margin-guide {
