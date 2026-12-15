@@ -85,7 +85,7 @@ const ERM_FORMS = [
       rowPrefix: 'Pertemuan ',
       columns: [
         { key: 'pertemuan', label: 'Pertemuan Konseling', readonly: true },
-        { key: 'tanggal', label: 'Tanggal / Bulan / Tahun', type: 'date' },
+        { key: 'tanggal', label: 'Tanggal / Bulan / Tahun', type: 'text', placeholder: 'Kosongkan atau isi tanggal' },
         { key: 'paraf', label: 'Tanda Tangan / Paraf Klien', type: 'text' },
       ],
     },
