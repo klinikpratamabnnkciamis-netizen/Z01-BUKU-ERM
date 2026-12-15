@@ -13,6 +13,7 @@ const PID_FILE = path.join(ROOT_DIR, '.server.pid');
 const PATIENTS_FILE = path.join(DATA_DIR, 'patients.json');
 const VISITS_FILE = path.join(DATA_DIR, 'visits.json');
 const FORMS_FILE = path.join(DATA_DIR, 'forms.json');
+const OVERRIDES_FILE = path.join(DATA_DIR, 'form-overrides.json');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -37,14 +38,17 @@ function ensureDataFiles() {
   if (!fs.existsSync(FORMS_FILE)) {
     fs.writeFileSync(FORMS_FILE, '[]', 'utf8');
   }
+  if (!fs.existsSync(OVERRIDES_FILE)) {
+    fs.writeFileSync(OVERRIDES_FILE, '{}', 'utf8');
+  }
 }
 
-function readJson(filePath) {
+function readJson(filePath, fallback = []) {
   try {
     const raw = fs.readFileSync(filePath, 'utf8');
-    return JSON.parse(raw || '[]');
+    return JSON.parse(raw || JSON.stringify(fallback));
   } catch {
-    return [];
+    return fallback;
   }
 }
 
@@ -470,16 +474,60 @@ function handleApi(req, res, urlObj) {
       .catch((err) => sendJson(res, 400, { error: err.message }));
   }
 
+  if (method === 'GET' && pathname === '/api/form-overrides') {
+    const overrides = readJson(OVERRIDES_FILE, {});
+    return sendJson(res, 200, { overrides });
+  }
+
+  const overrideMatch = pathname.match(/^\/api\/form-overrides\/([^/]+)$/);
+  if (overrideMatch) {
+    const formKey = decodeURIComponent(overrideMatch[1]);
+    const overrides = readJson(OVERRIDES_FILE, {});
+
+    if (method === 'PUT') {
+      return parseBody(req)
+        .then((body) => {
+          const fields = Array.isArray(body.fields) ? body.fields : [];
+          overrides[formKey] = {
+            docTitle: sanitizeText(body.docTitle),
+            fields: fields
+              .filter((f) => f && sanitizeText(f.id) && sanitizeText(f.label))
+              .map((f) => ({
+                id: sanitizeText(f.id),
+                label: sanitizeText(f.label),
+                type: sanitizeText(f.type) || 'text',
+                full: Boolean(f.full),
+                placeholder: sanitizeText(f.placeholder),
+                options: Array.isArray(f.options)
+                  ? f.options.map((o) => sanitizeText(o)).filter(Boolean)
+                  : undefined,
+              })),
+            updatedAt: new Date().toISOString(),
+          };
+          writeJson(OVERRIDES_FILE, overrides);
+          return sendJson(res, 200, { ok: true, override: overrides[formKey] });
+        })
+        .catch((err) => sendJson(res, 400, { error: err.message }));
+    }
+
+    if (method === 'DELETE') {
+      delete overrides[formKey];
+      writeJson(OVERRIDES_FILE, overrides);
+      return sendJson(res, 200, { ok: true, reset: formKey });
+    }
+  }
+
   if (method === 'GET' && pathname === '/api/export') {
     const patients = readJson(PATIENTS_FILE);
     const visits = readJson(VISITS_FILE);
     const forms = readJson(FORMS_FILE);
+    const formOverrides = readJson(OVERRIDES_FILE, {});
     const filename = `backup-erm-${new Date().toISOString().slice(0, 10)}.json`;
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Disposition': `attachment; filename="${filename}"`,
     });
-    return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), patients, visits, forms }, null, 2));
+    return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), patients, visits, forms, formOverrides }, null, 2));
   }
 
   if (method === 'POST' && pathname === '/api/import') {
@@ -492,6 +540,9 @@ function handleApi(req, res, urlObj) {
         writeJson(VISITS_FILE, body.visits);
         if (Array.isArray(body.forms)) {
           writeJson(FORMS_FILE, body.forms);
+        }
+        if (body.formOverrides && typeof body.formOverrides === 'object') {
+          writeJson(OVERRIDES_FILE, body.formOverrides);
         }
         return sendJson(res, 200, {
           importedPatients: body.patients.length,

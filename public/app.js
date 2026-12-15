@@ -2,6 +2,8 @@ const state = {
   patients: [],
   visits: [],
   formsByKey: {},
+  formOverrides: {},
+  editorFields: [],
   selectedPatientId: null,
   activeFormKey: 'form-01',
   paperSize: 'A4',
@@ -409,9 +411,29 @@ function updateWhoqolSummary(formEl) {
   `;
 }
 
+async function loadFormOverrides() {
+  try {
+    const res = await api('/api/form-overrides');
+    state.formOverrides = res.overrides || {};
+  } catch {
+    state.formOverrides = {};
+  }
+}
+
+function getActiveSchema(formKey) {
+  const base = ERM_FORMS.find((f) => f.key === formKey) || ERM_FORMS[0];
+  const ov = state.formOverrides[base.key];
+  if (!ov) return base;
+  return {
+    ...base,
+    docTitle: ov.docTitle || base.docTitle,
+    fields: Array.isArray(ov.fields) ? ov.fields : base.fields,
+  };
+}
+
 function renderActiveForm() {
   if (!state.selectedPatientId) return;
-  const schema = ERM_FORMS.find((f) => f.key === state.activeFormKey) || ERM_FORMS[0];
+  const schema = getActiveSchema(state.activeFormKey);
   const savedRecord = state.formsByKey[schema.key];
   const savedData = (savedRecord && savedRecord.data) || {};
 
@@ -466,12 +488,18 @@ function renderActiveForm() {
         </div>
       </div>
       <div class="erm-form-actions no-print">
+        <button type="button" id="btnEditFormSchema" class="btn btn-secondary">Edit Kolom Form</button>
         <button type="submit" class="btn btn-primary">Simpan Formulir</button>
       </div>
     </form>
   `;
 
   const formEl = el('activeErmForm');
+
+  const btnEditSchema = el('btnEditFormSchema');
+  if (btnEditSchema) {
+    btnEditSchema.addEventListener('click', () => openFormEditor());
+  }
 
   formEl.querySelectorAll('input[type="date"], input[type="time"]').forEach((inp) => {
     const syncEmpty = () => inp.classList.toggle('is-empty', !inp.value);
@@ -630,6 +658,89 @@ function renderVisits() {
   container.querySelectorAll('[data-del-visit]').forEach((btn) => {
     btn.addEventListener('click', () => deleteVisit(btn.dataset.delVisit));
   });
+}
+
+function renderEditorFields() {
+  const list = el('editorFieldsList');
+  if (!state.editorFields.length) {
+    list.innerHTML = '<p style="color:#64748b;font-size:12.5px;margin:8px 0;">Belum ada kolom isian. Klik + Tambah Kolom.</p>';
+    return;
+  }
+  list.innerHTML = state.editorFields
+    .map((f, idx) => {
+      const showOpts = f.type === 'select' ? '' : 'hidden';
+      const optsVal = Array.isArray(f.options) ? f.options.join(', ') : '';
+      return `
+        <div class="editor-field-row" data-ed-idx="${idx}">
+          <input class="input ed-label" value="${escapeHtml(f.label)}" placeholder="Nama kolom" />
+          <select class="input ed-type">
+            <option value="text" ${f.type === 'text' ? 'selected' : ''}>Teks</option>
+            <option value="textarea" ${f.type === 'textarea' ? 'selected' : ''}>Paragraf</option>
+            <option value="date" ${f.type === 'date' ? 'selected' : ''}>Tanggal</option>
+            <option value="time" ${f.type === 'time' ? 'selected' : ''}>Jam</option>
+            <option value="select" ${f.type === 'select' ? 'selected' : ''}>Pilihan</option>
+          </select>
+          <select class="input ed-full">
+            <option value="0" ${!f.full ? 'selected' : ''}>1/2 Baris</option>
+            <option value="1" ${f.full ? 'selected' : ''}>1 Baris Penuh</option>
+          </select>
+          <div class="editor-row-btns">
+            <button type="button" class="btn btn-ghost btn-xs ed-up" title="Geser naik" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-ghost btn-xs ed-down" title="Geser turun" ${idx === state.editorFields.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-danger-ghost btn-xs ed-del" title="Hapus kolom">✕</button>
+          </div>
+          <input class="input editor-field-options ed-options ${showOpts}" value="${escapeHtml(optsVal)}" placeholder="Opsi pilihan pisahkan dengan koma (contoh: Ya, Tidak)" />
+        </div>
+      `;
+    })
+    .join('');
+
+  list.querySelectorAll('.editor-field-row').forEach((row) => {
+    const idx = Number(row.dataset.edIdx);
+    row.querySelector('.ed-label').addEventListener('input', (e) => {
+      state.editorFields[idx].label = e.target.value;
+    });
+    row.querySelector('.ed-type').addEventListener('change', (e) => {
+      state.editorFields[idx].type = e.target.value;
+      renderEditorFields();
+    });
+    row.querySelector('.ed-full').addEventListener('change', (e) => {
+      state.editorFields[idx].full = e.target.value === '1';
+    });
+    row.querySelector('.ed-options').addEventListener('input', (e) => {
+      state.editorFields[idx].options = e.target.value.split(',').map((s) => s.trim()).filter(Boolean);
+    });
+    row.querySelector('.ed-up').addEventListener('click', () => {
+      if (idx <= 0) return;
+      const tmp = state.editorFields[idx - 1];
+      state.editorFields[idx - 1] = state.editorFields[idx];
+      state.editorFields[idx] = tmp;
+      renderEditorFields();
+    });
+    row.querySelector('.ed-down').addEventListener('click', () => {
+      if (idx >= state.editorFields.length - 1) return;
+      const tmp = state.editorFields[idx + 1];
+      state.editorFields[idx + 1] = state.editorFields[idx];
+      state.editorFields[idx] = tmp;
+      renderEditorFields();
+    });
+    row.querySelector('.ed-del').addEventListener('click', () => {
+      state.editorFields.splice(idx, 1);
+      renderEditorFields();
+    });
+  });
+}
+
+function openFormEditor() {
+  const schema = getActiveSchema(state.activeFormKey);
+  el('formEditorTitle').textContent = `Edit Kolom: ${schema.num}. ${schema.title}`;
+  el('editorDocTitle').value = schema.docTitle || schema.title;
+  state.editorFields = (schema.fields || []).map((f) => ({
+    ...f,
+    options: Array.isArray(f.options) ? [...f.options] : undefined,
+  }));
+  renderEditorFields();
+  openModal('formEditorModal');
 }
 
 function openModal(id) {
@@ -805,6 +916,48 @@ function bindEvents() {
   });
 
   el('btnSirenaModal').addEventListener('click', () => openModal('sirenaModal'));
+
+  el('btnAddEditorField').addEventListener('click', () => {
+    state.editorFields.push({
+      id: `kolom_${Date.now().toString(36)}`,
+      label: 'Kolom Baru',
+      type: 'text',
+      full: false,
+    });
+    renderEditorFields();
+  });
+
+  el('btnSaveFormSchema').addEventListener('click', async () => {
+    try {
+      const payload = {
+        docTitle: el('editorDocTitle').value.trim(),
+        fields: state.editorFields.filter((f) => f.label && f.label.trim()),
+      };
+      const res = await api(`/api/form-overrides/${encodeURIComponent(state.activeFormKey)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      state.formOverrides[state.activeFormKey] = res.override;
+      closeModal('formEditorModal');
+      renderActiveForm();
+      showToast('Perubahan kolom formulir disimpan (aman saat Update).');
+    } catch (err) {
+      showToast(`Gagal menyimpan: ${err.message}`);
+    }
+  });
+
+  el('btnResetFormSchema').addEventListener('click', async () => {
+    if (!confirm('Kembalikan kolom formulir ini ke pengaturan bawaan?')) return;
+    try {
+      await api(`/api/form-overrides/${encodeURIComponent(state.activeFormKey)}`, { method: 'DELETE' });
+      delete state.formOverrides[state.activeFormKey];
+      closeModal('formEditorModal');
+      renderActiveForm();
+      showToast('Formulir dikembalikan ke default.');
+    } catch (err) {
+      showToast(`Gagal reset: ${err.message}`);
+    }
+  });
   el('btnExport').addEventListener('click', () => {
     window.location.href = '/api/export';
   });
@@ -842,5 +995,7 @@ function bindEvents() {
 renderFormNav();
 applyPaperSize();
 bindEvents();
-loadPatients();
-loadStats();
+loadFormOverrides().then(() => {
+  loadPatients();
+  loadStats();
+});

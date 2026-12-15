@@ -913,3 +913,32 @@ body {
   font-weight: 500;
   cursor: pointer;
 }
+
+.editor-fields-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 48vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.editor-field-row {
+  display: grid;
+  grid-template-columns: 1.5fr 110px 110px auto;
+  gap: 6px;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.editor-field-options {
+  grid-column: span 4;
+}
+
+.editor-row-btns {
+  display: flex;
+  gap: 4px;
+}
