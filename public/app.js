@@ -467,27 +467,23 @@ function getActiveSchema(formKey) {
 function renderCoverHtml(patient) {
   if (!patient) return '';
   const isFemale = patient.jenisKelamin === 'P';
-  const coverCls = isFemale ? 'erm-cover-box cover-female' : 'erm-cover-box cover-male';
-  const genderLabel = isFemale ? 'PEREMPUAN (MAP PINK)' : 'LAKI-LAKI (MAP HIJAU)';
+  const coverCls = isFemale ? 'erm-cover-visual cover-female' : 'erm-cover-visual cover-male';
   return `
+    <div class="cover-gender-switch no-print">
+      <strong style="font-size:12.5px;">Pilih Warna Cover:</strong>
+      <button type="button" class="btn btn-sm ${!isFemale ? 'btn-primary' : 'btn-ghost'}" data-set-gender="L">L (Laki-laki — Hijau)</button>
+      <button type="button" class="btn btn-sm ${isFemale ? 'btn-primary' : 'btn-ghost'}" style="${isFemale ? 'background:#db2777;border-color:#db2777;' : ''}" data-set-gender="P">P (Perempuan — Pink)</button>
+    </div>
     <div class="${coverCls}">
-      <div class="erm-cover-top">
-        <span class="erm-cover-gender">${genderLabel}</span>
-        <span class="erm-cover-secret">RAHASIA</span>
+      <div class="erm-cover-ribbon">
+        REKAM MEDIS KLINIK PRATAMA BNNK CIAMIS
       </div>
-      <div class="erm-cover-rm">
-        <span>NOMOR REKAM MEDIS</span>
-        <strong>${escapeHtml(patient.noRm || '-')}</strong>
+      <div class="erm-cover-name-card">
+        <span>NAMA KLIEN / PASIEN</span>
+        <h2>${escapeHtml(patient.nama || '-')}</h2>
       </div>
-      <div class="erm-cover-identity">
-        <div class="erm-cover-row"><strong>Nama Lengkap</strong><span>:</span><span>${escapeHtml(patient.nama || '-')}</span></div>
-        <div class="erm-cover-row"><strong>NIK</strong><span>:</span><span>${escapeHtml(patient.nik || '-')}</span></div>
-        <div class="erm-cover-row"><strong>Tanggal Lahir</strong><span>:</span><span>${escapeHtml(patient.tanggalLahir || '-')} (${calcAge(patient.tanggalLahir)})</span></div>
-        <div class="erm-cover-row"><strong>Jenis Kelamin</strong><span>:</span><span>${isFemale ? 'Perempuan' : 'Laki-laki'}</span></div>
-        <div class="erm-cover-row"><strong>Golongan Darah</strong><span>:</span><span>${escapeHtml(patient.golonganDarah || '-')}</span></div>
-        <div class="erm-cover-row"><strong>No. Telepon / HP</strong><span>:</span><span>${escapeHtml(patient.telepon || '-')}</span></div>
-        <div class="erm-cover-row"><strong>Alamat Lengkap</strong><span>:</span><span>${escapeHtml(patient.alamat || '-')}</span></div>
-        <div class="erm-cover-row"><strong>Riwayat Alergi</strong><span>:</span><span>${escapeHtml(patient.alergi || 'Tidak ada')}</span></div>
+      <div class="erm-cover-footer-tag">
+        ${isFemale ? 'PEREMPUAN' : 'LAKI-LAKI'} • RAHASIA
       </div>
     </div>
   `;
@@ -614,7 +610,27 @@ function renderActiveForm() {
     }
   }
 
-  if (schema.specialType === 'morse') {
+  if (schema.specialType === 'cover') {
+    formEl.querySelectorAll('[data-set-gender]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!activePatient) return;
+        const newGender = btn.dataset.setGender;
+        try {
+          const res = await api(`/api/patients/${encodeURIComponent(activePatient.id)}`, {
+            method: 'PUT',
+            body: JSON.stringify({ ...activePatient, jenisKelamin: newGender }),
+          });
+          const idx = state.patients.findIndex((p) => p.id === activePatient.id);
+          if (idx !== -1) state.patients[idx] = res.patient;
+          renderPatientDetail(res.patient);
+          renderActiveForm();
+          showToast(newGender === 'P' ? 'Cover diubah ke Perempuan (Pink).' : 'Cover diubah ke Laki-laki (Hijau).');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  } else if (schema.specialType === 'morse') {
     updateMorseSummary(formEl);
     formEl.querySelectorAll('.morse-select').forEach((s) => s.addEventListener('change', () => updateMorseSummary(formEl)));
   } else if (schema.specialType === 'urica') {
@@ -645,7 +661,27 @@ function renderActiveForm() {
       });
     }
 
-    if (schema.specialType === 'morse') {
+    if (schema.specialType === 'cover') {
+    formEl.querySelectorAll('[data-set-gender]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!activePatient) return;
+        const newGender = btn.dataset.setGender;
+        try {
+          const res = await api(`/api/patients/${encodeURIComponent(activePatient.id)}`, {
+            method: 'PUT',
+            body: JSON.stringify({ ...activePatient, jenisKelamin: newGender }),
+          });
+          const idx = state.patients.findIndex((p) => p.id === activePatient.id);
+          if (idx !== -1) state.patients[idx] = res.patient;
+          renderPatientDetail(res.patient);
+          renderActiveForm();
+          showToast(newGender === 'P' ? 'Cover diubah ke Perempuan (Pink).' : 'Cover diubah ke Laki-laki (Hijau).');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  } else if (schema.specialType === 'morse') {
       data.morse = {};
       formEl.querySelectorAll('.morse-select').forEach((s) => {
         data.morse[s.name] = s.value;

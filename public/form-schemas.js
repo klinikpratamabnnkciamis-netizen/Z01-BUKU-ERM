@@ -74,16 +74,12 @@ const ERM_FORMS = [
     key: 'form-00',
     num: 0,
     title: 'Cover Buku ERM (L/P)',
-    docTitle: 'SAMPUL / COVER REKAM MEDIS ELEKTRONIK',
+    docTitle: 'SAMPUL BUKU REKAM MEDIS',
     specialType: 'cover',
     patientStripFields: [],
     showSigLeft: false,
     showSigRight: false,
-    fields: [
-      { id: 'tahun', label: 'Tahun Registrasi', type: 'text', placeholder: '2026' },
-      { id: 'kategori', label: 'Kategori Layanan', type: 'select', options: ['Rawat Jalan', 'Rehabilitasi', 'Pascarehabilitasi', 'Konseling'] },
-      { id: 'catatanCover', label: 'Catatan Khusus / Alergi', type: 'text', full: true },
-    ],
+    fields: [],
   },
   {
     key: 'form-01',
