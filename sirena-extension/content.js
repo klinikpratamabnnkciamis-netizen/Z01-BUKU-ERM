@@ -9,6 +9,7 @@
   function findFieldValue(keywords) {
     const inputs = Array.from(document.querySelectorAll('input, textarea, select'));
     for (const inp of inputs) {
+      if (['checkbox', 'radio', 'button', 'submit', 'hidden', 'file'].includes(inp.type)) continue;
       let labelText = '';
       if (inp.id) {
         const lbl = document.querySelector(`label[for="${CSS.escape(inp.id)}"]`);
@@ -50,6 +51,7 @@
     const inputs = Array.from(document.querySelectorAll('input, textarea, select'));
     for (const inp of inputs) {
       if (inp.disabled || inp.readOnly) continue;
+      if (['checkbox', 'radio', 'button', 'submit', 'hidden', 'file'].includes(inp.type)) continue;
       let labelText = '';
       if (inp.id) {
         const lbl = document.querySelector(`label[for="${CSS.escape(inp.id)}"]`);

@@ -801,6 +801,10 @@ body {
     padding: 2px 0 !important;
     background: transparent !important;
   }
+  input[type="date"].is-empty::-webkit-datetime-edit,
+  input[type="time"].is-empty::-webkit-datetime-edit {
+    color: transparent !important;
+  }
   .visit-card {
     break-inside: avoid;
   }

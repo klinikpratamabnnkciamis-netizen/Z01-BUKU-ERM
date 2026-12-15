@@ -473,6 +473,13 @@ function renderActiveForm() {
 
   const formEl = el('activeErmForm');
 
+  formEl.querySelectorAll('input[type="date"], input[type="time"]').forEach((inp) => {
+    const syncEmpty = () => inp.classList.toggle('is-empty', !inp.value);
+    syncEmpty();
+    inp.addEventListener('input', syncEmpty);
+    inp.addEventListener('change', syncEmpty);
+  });
+
   if (schema.table && schema.table.dynamicRows) {
     const addBtn = el('btnAddTableRow');
     if (addBtn) {
