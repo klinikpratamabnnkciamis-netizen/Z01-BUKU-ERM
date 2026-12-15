@@ -464,6 +464,35 @@ function getActiveSchema(formKey) {
   };
 }
 
+function renderCoverHtml(patient) {
+  if (!patient) return '';
+  const isFemale = patient.jenisKelamin === 'P';
+  const coverCls = isFemale ? 'erm-cover-box cover-female' : 'erm-cover-box cover-male';
+  const genderLabel = isFemale ? 'PEREMPUAN (MAP PINK)' : 'LAKI-LAKI (MAP HIJAU)';
+  return `
+    <div class="${coverCls}">
+      <div class="erm-cover-top">
+        <span class="erm-cover-gender">${genderLabel}</span>
+        <span class="erm-cover-secret">RAHASIA</span>
+      </div>
+      <div class="erm-cover-rm">
+        <span>NOMOR REKAM MEDIS</span>
+        <strong>${escapeHtml(patient.noRm || '-')}</strong>
+      </div>
+      <div class="erm-cover-identity">
+        <div class="erm-cover-row"><strong>Nama Lengkap</strong><span>:</span><span>${escapeHtml(patient.nama || '-')}</span></div>
+        <div class="erm-cover-row"><strong>NIK</strong><span>:</span><span>${escapeHtml(patient.nik || '-')}</span></div>
+        <div class="erm-cover-row"><strong>Tanggal Lahir</strong><span>:</span><span>${escapeHtml(patient.tanggalLahir || '-')} (${calcAge(patient.tanggalLahir)})</span></div>
+        <div class="erm-cover-row"><strong>Jenis Kelamin</strong><span>:</span><span>${isFemale ? 'Perempuan' : 'Laki-laki'}</span></div>
+        <div class="erm-cover-row"><strong>Golongan Darah</strong><span>:</span><span>${escapeHtml(patient.golonganDarah || '-')}</span></div>
+        <div class="erm-cover-row"><strong>No. Telepon / HP</strong><span>:</span><span>${escapeHtml(patient.telepon || '-')}</span></div>
+        <div class="erm-cover-row"><strong>Alamat Lengkap</strong><span>:</span><span>${escapeHtml(patient.alamat || '-')}</span></div>
+        <div class="erm-cover-row"><strong>Riwayat Alergi</strong><span>:</span><span>${escapeHtml(patient.alergi || 'Tidak ada')}</span></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderActiveForm() {
   if (!state.selectedPatientId) return;
   const schema = getActiveSchema(state.activeFormKey);
@@ -517,7 +546,8 @@ function renderActiveForm() {
   }
 
   let specialHtml = '';
-  if (schema.specialType === 'morse') specialHtml = renderMorseHtml(savedData);
+  if (schema.specialType === 'cover') specialHtml = renderCoverHtml(activePatient);
+  else if (schema.specialType === 'morse') specialHtml = renderMorseHtml(savedData);
   else if (schema.specialType === 'urica') specialHtml = renderUricaHtml(savedData);
   else if (schema.specialType === 'whoqol') specialHtml = renderWhoqolHtml(savedData);
 
@@ -537,10 +567,11 @@ function renderActiveForm() {
 
   el('formBody').innerHTML = `
     <form id="activeErmForm" class="erm-form-fields">
+      ${schema.specialType === 'cover' ? specialHtml : ''}
       ${fieldsHtml}
       ${staticHtml}
       ${tableHtml}
-      ${specialHtml}
+      ${schema.specialType === 'cover' ? '' : specialHtml}
       ${sigHtml}
       ${footerNoteHtml}
       <div class="erm-form-actions no-print">

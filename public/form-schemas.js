@@ -71,6 +71,21 @@ const WHOQOL_DOMAIN_TABLES = {
 
 const ERM_FORMS = [
   {
+    key: 'form-00',
+    num: 0,
+    title: 'Cover Buku ERM (L/P)',
+    docTitle: 'SAMPUL / COVER REKAM MEDIS ELEKTRONIK',
+    specialType: 'cover',
+    patientStripFields: [],
+    showSigLeft: false,
+    showSigRight: false,
+    fields: [
+      { id: 'tahun', label: 'Tahun Registrasi', type: 'text', placeholder: '2026' },
+      { id: 'kategori', label: 'Kategori Layanan', type: 'select', options: ['Rawat Jalan', 'Rehabilitasi', 'Pascarehabilitasi', 'Konseling'] },
+      { id: 'catatanCover', label: 'Catatan Khusus / Alergi', type: 'text', full: true },
+    ],
+  },
+  {
     key: 'form-01',
     num: 1,
     title: 'Absen Rawat Jalan',
