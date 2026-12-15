@@ -1,0 +1,15 @@
+{
+  "name": "z01-buku-erm",
+  "version": "1.0.0",
+  "description": "Aplikasi Buku Rekam Medis Elektronik (ERM) - Klinik Pratama BNNK Ciamis",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "erm",
+    "rekam-medis",
+    "klinik"
+  ],
+  "license": "MIT"
+}

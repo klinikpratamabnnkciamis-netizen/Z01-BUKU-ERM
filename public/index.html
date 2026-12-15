@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku ERM — Klinik Pratama BNNK Ciamis</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="brand-badge">ERM</div>
+        <div>
+          <h1>Buku ERM</h1>
+          <p>Klinik Pratama BNNK Ciamis</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Pasien</span>
+          <strong id="statPatients">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Hari Ini</span>
+          <strong id="statToday">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Kunjungan</span>
+          <strong id="statVisits">0</strong>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btnNewPatient" class="btn btn-primary btn-full">+ Pasien Baru</button>
+        <input id="searchPatient" type="search" class="input" placeholder="Cari No. RM, NIK, nama..." />
+      </div>
+
+      <div id="patientList" class="patient-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="btnExport" class="btn btn-ghost btn-sm" title="Unduh backup JSON">Backup</button>
+        <label class="btn btn-ghost btn-sm" title="Pulihkan dari file JSON">
+          Restore
+          <input id="inputImport" type="file" accept="application/json" hidden />
+        </label>
+        <button id="btnUpdate" class="btn btn-ghost btn-sm" title="Tarik pembaruan dari GitHub">Update</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-card">
+          <h2>Selamat Datang di Buku ERM</h2>
+          <p>Pilih pasien di daftar sebelah kiri atau daftarkan pasien baru untuk mulai mencatat Rekam Medis Elektronik (SOAP &amp; Tanda Vital).</p>
+          <button id="btnEmptyNewPatient" class="btn btn-primary">+ Daftarkan Pasien Baru</button>
+        </div>
+      </div>
+
+      <section id="patientWorkspace" class="workspace hidden">
+        <div class="print-header only-print">
+          <h2>KLINIK PRATAMA BNNK CIAMIS</h2>
+          <p>Ringkasan Rekam Medis Elektronik (ERM)</p>
+        </div>
+
+        <header class="patient-card">
+          <div class="patient-card-top">
+            <div>
+              <div class="patient-title-row">
+                <span id="detailNoRm" class="rm-badge">RM-0001</span>
+                <h2 id="detailNama">-</h2>
+                <span id="detailAlergiBadge" class="allergy-badge hidden">Alergi: -</span>
+              </div>
+              <div id="detailMeta" class="patient-meta"></div>
+            </div>
+            <div class="patient-actions no-print">
+              <button id="btnNewVisit" class="btn btn-primary">+ Catat Kunjungan (SOAP)</button>
+              <button id="btnPrint" class="btn btn-secondary">Cetak RM</button>
+              <button id="btnEditPatient" class="btn btn-ghost">Edit</button>
+              <button id="btnDeletePatient" class="btn btn-danger-ghost">Hapus</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="visits-toolbar no-print">
+          <h3>Riwayat Kunjungan &amp; Pemeriksaan</h3>
+          <input id="searchVisit" type="search" class="input input-sm" placeholder="Filter diagnosa, keluhan, terapi..." />
+        </div>
+
+        <div id="visitList" class="visit-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Pasien -->
+  <div id="patientModal" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="patientModalTitle">Pasien Baru</h3>
+        <button type="button" class="btn-icon" data-close-modal="patientModal">&times;</button>
+      </div>
+      <form id="patientForm" class="form-grid">
+        <input type="hidden" id="pId" />
+        <label>
+          No. RM <small>(kosongkan untuk otomatis)</small>
+          <input id="pNoRm" class="input" placeholder="RM-0001" />
+        </label>
+        <label>
+          NIK
+          <input id="pNik" class="input" placeholder="16 digit NIK" maxlength="20" />
+        </label>
+        <label class="col-span-2">
+          Nama Lengkap *
+          <input id="pNama" class="input" required placeholder="Nama lengkap pasien" />
+        </label>
+        <label>
+          Tanggal Lahir
+          <input id="pTanggalLahir" type="date" class="input" />
+        </label>
+        <label>
+          Jenis Kelamin
+          <select id="pJenisKelamin" class="input">
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </label>
+        <label>
+          No. Telepon / HP
+          <input id="pTelepon" class="input" placeholder="08xxxxxxxxxx" />
+        </label>
+        <label>
+          Golongan Darah
+          <select id="pGolonganDarah" class="input">
+            <option value="">-</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="AB">AB</option>
+            <option value="O">O</option>
+          </select>
+        </label>
+        <label class="col-span-2">
+          Riwayat Alergi
+          <input id="pAlergi" class="input" placeholder="Contoh: Penisilin, Seafood, atau Tidak ada" />
+        </label>
+        <label class="col-span-2">
+          Alamat
+          <textarea id="pAlamat" class="input" rows="2" placeholder="Alamat lengkap pasien"></textarea>
+        </label>
+        <div class="modal-footer col-span-2">
+          <button type="button" class="btn btn-ghost" data-close-modal="patientModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pasien</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Kunjungan / SOAP -->
+  <div id="visitModal" class="modal hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="visitModalTitle">Catat Kunjungan (SOAP)</h3>
+        <button type="button" class="btn-icon" data-close-modal="visitModal">&times;</button>
+      </div>
+      <form id="visitForm" class="form-grid">
+        <input type="hidden" id="vId" />
+        <label>
+          Tanggal &amp; Jam Kunjungan
+          <input id="vTanggal" type="datetime-local" class="input" required />
+        </label>
+        <label>
+          Poli / Layanan
+          <select id="vPoli" class="input">
+            <option value="Umum">Poli Umum</option>
+            <option value="Rehabilitasi">Rehabilitasi</option>
+            <option value="Konseling">Konseling</option>
+            <option value="Tindakan">Tindakan</option>
+          </select>
+        </label>
+        <label class="col-span-2">
+          Dokter / Petugas Pemeriksa
+          <input id="vDokter" class="input" placeholder="Nama dokter atau petugas" />
+        </label>
+
+        <div class="vitals-box col-span-2">
+          <span class="section-title">Tanda Vital</span>
+          <div class="vitals-grid">
+            <label>TD (mmHg)<input id="vTd" class="input" placeholder="120/80" /></label>
+            <label>Nadi (x/mnt)<input id="vNadi" class="input" placeholder="80" /></label>
+            <label>Suhu (°C)<input id="vSuhu" class="input" placeholder="36.5" /></label>
+            <label>RR (x/mnt)<input id="vRr" class="input" placeholder="20" /></label>
+            <label>BB (kg)<input id="vBb" class="input" placeholder="60" /></label>
+            <label>TB (cm)<input id="vTb" class="input" placeholder="165" /></label>
+          </div>
+        </div>
+
+        <label class="col-span-2">
+          S — Keluhan Utama / Subjektif
+          <textarea id="vKeluhan" class="input" rows="2" placeholder="Keluhan pasien, riwayat penyakit sekarang..."></textarea>
+        </label>
+        <label class="col-span-2">
+          O — Pemeriksaan Fisik / Objektif
+          <textarea id="vFisik" class="input" rows="2" placeholder="Hasil pemeriksaan fisik..."></textarea>
+        </label>
+        <label class="col-span-2">
+          A — Diagnosa / Asesmen (ICD-10)
+          <textarea id="vDiagnosa" class="input" rows="2" placeholder="Contoh: J06.9 - ISPA Akut"></textarea>
+        </label>
+        <label class="col-span-2">
+          P — Terapi / Resep / Rencana Tindakan
+          <textarea id="vTerapi" class="input" rows="2" placeholder="Obat, dosis, edukasi, atau rujukan..."></textarea>
+        </label>
+        <label class="col-span-2">
+          Catatan Tambahan
+          <input id="vCatatan" class="input" placeholder="Keterangan tambahan (opsional)" />
+        </label>
+
+        <div class="modal-footer col-span-2">
+          <button type="button" class="btn btn-ghost" data-close-modal="visitModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Kunjungan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden no-print"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
