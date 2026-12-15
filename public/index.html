@@ -9,11 +9,48 @@
 </head>
 <body>
   <div class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="brand-badge">ERM</div>
+        <div>
+          <h1>Buku ERM</h1>
+          <p>Klinik Pratama BNNK Ciamis</p>
+        </div>
+      </div>
+
+      <div class="sidebar-patient-box">
+        <div class="sidebar-patient-head">
+          <span>Pasien Aktif</span>
+          <button id="btnNewPatient" class="btn btn-primary btn-xs">+ Pasien</button>
+        </div>
+        <input id="searchPatient" type="search" class="input input-sm-full" placeholder="Cari No. RM, NIK, nama..." />
+        <select id="patientSelect" class="input input-sm-full"></select>
+        <div class="stats-mini">
+          <span>Pasien: <strong id="statPatients">0</strong></span>
+          <span>Hari Ini: <strong id="statToday">0</strong></span>
+          <span>Kunjungan: <strong id="statVisits">0</strong></span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Daftar Formulir Rekam Medis</div>
+      <nav id="formNav" class="form-nav" aria-label="Daftar Formulir"></nav>
+
+      <div class="sidebar-footer">
+        <button id="btnSirenaModal" class="btn btn-primary btn-sm" title="Sinkronisasi dengan SIRENA BNN">SIRENA</button>
+        <button id="btnExport" class="btn btn-ghost btn-sm" title="Unduh backup JSON">Backup</button>
+        <label class="btn btn-ghost btn-sm" title="Pulihkan dari file JSON">
+          Restore
+          <input id="inputImport" type="file" accept="application/json" hidden />
+        </label>
+        <button id="btnUpdate" class="btn btn-ghost btn-sm" title="Tarik pembaruan dari GitHub">Update</button>
+      </div>
+    </aside>
+
     <main class="main-content">
       <div id="emptyState" class="empty-state no-print">
         <div class="empty-card">
           <h2>Selamat Datang di Buku ERM</h2>
-          <p>Pilih pasien di sebelah kanan atau daftarkan pasien baru untuk mengisi 17 formulir Rekam Medis, melihat <strong>Review Kertas (A4/F4)</strong>, dan ekspor ke <strong>PDF</strong>.</p>
+          <p>Pilih pasien di sebelah kiri atau daftarkan pasien baru untuk mengisi 17 formulir Rekam Medis, melihat <strong>Review Kertas (A4/F4)</strong>, dan ekspor ke <strong>PDF</strong>.</p>
           <button id="btnEmptyNewPatient" class="btn btn-primary">+ Daftarkan Pasien Baru</button>
         </div>
       </div>
@@ -84,43 +121,6 @@
         </div>
       </section>
     </main>
-
-    <aside class="sidebar no-print">
-      <div class="brand">
-        <div class="brand-badge">ERM</div>
-        <div>
-          <h1>Buku ERM</h1>
-          <p>Klinik Pratama BNNK Ciamis</p>
-        </div>
-      </div>
-
-      <div class="sidebar-patient-box">
-        <div class="sidebar-patient-head">
-          <span>Pasien Aktif</span>
-          <button id="btnNewPatient" class="btn btn-primary btn-xs">+ Pasien</button>
-        </div>
-        <input id="searchPatient" type="search" class="input input-sm-full" placeholder="Cari No. RM, NIK, nama..." />
-        <select id="patientSelect" class="input input-sm-full"></select>
-        <div class="stats-mini">
-          <span>Pasien: <strong id="statPatients">0</strong></span>
-          <span>Hari Ini: <strong id="statToday">0</strong></span>
-          <span>Kunjungan: <strong id="statVisits">0</strong></span>
-        </div>
-      </div>
-
-      <div class="nav-section-label">Daftar Formulir Rekam Medis</div>
-      <nav id="formNav" class="form-nav" aria-label="Daftar Formulir"></nav>
-
-      <div class="sidebar-footer">
-        <button id="btnSirenaModal" class="btn btn-primary btn-sm" title="Sinkronisasi dengan SIRENA BNN">SIRENA</button>
-        <button id="btnExport" class="btn btn-ghost btn-sm" title="Unduh backup JSON">Backup</button>
-        <label class="btn btn-ghost btn-sm" title="Pulihkan dari file JSON">
-          Restore
-          <input id="inputImport" type="file" accept="application/json" hidden />
-        </label>
-        <button id="btnUpdate" class="btn btn-ghost btn-sm" title="Tarik pembaruan dari GitHub">Update</button>
-      </div>
-    </aside>
   </div>
 
   <!-- Modal Pasien -->
