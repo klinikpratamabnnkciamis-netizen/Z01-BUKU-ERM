@@ -11,5 +11,5 @@ Aplikasi **Buku Rekam Medis Elektronik (ERM)** berbasis Node.js untuk **Klinik P
 
 ## Cara Menjalankan (Windows)
 1. Pastikan **Node.js** sudah terpasang.
-2. Klik dua kali **`run.bat`** — server berjalan secara *hidden* (tanpa jendela CMD terbuka) dan otomatis membuka `http://127.0.0.1:3000` di browser.
+2. Klik dua kali **`run.bat`** — server berjalan secara *hidden* (tanpa jendela CMD terbuka) dan otomatis membuka `http://127.0.0.1:3697` di browser.
 3. Untuk menghentikan server di *background*, jalankan **`stop.bat`**.

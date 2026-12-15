@@ -9,8 +9,8 @@ If fso.FolderExists(dir & "\.git") Then
 End If
 
 ' Jalankan Node.js server secara hidden (0 = hidden, False = async)
-' Cek dulu apakah port 3000 sudah aktif agar tidak dobel
-checkCmd = "powershell -NoProfile -Command ""try { (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3000/api/health' -TimeoutSec 1) | Out-Null; exit 0 } catch { exit 1 }"""
+' Cek dulu apakah port 3697 sudah aktif agar tidak dobel
+checkCmd = "powershell -NoProfile -Command ""try { (Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:3697/api/health' -TimeoutSec 1) | Out-Null; exit 0 } catch { exit 1 }"""
 alreadyRunning = shell.Run(checkCmd, 0, True)
 
 If alreadyRunning <> 0 Then
@@ -19,4 +19,4 @@ If alreadyRunning <> 0 Then
 End If
 
 ' Buka aplikasi di browser default
-shell.Run "http://127.0.0.1:3000", 1, False
+shell.Run "http://127.0.0.1:3697", 1, False
