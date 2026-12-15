@@ -326,19 +326,22 @@
         </div>
 
         <div class="editor-block">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--primary);cursor:pointer;">
-            <input type="checkbox" id="editorShowSig" checked />
-            Tampilkan Blok Tanda Tangan
-          </label>
+          <span>Tanda Tangan (Klik ✕ untuk sembunyikan, + untuk munculkan)</span>
           <div class="editor-sig-grid">
-            <label class="editor-block">
-              <span>Tanda Tangan Kiri</span>
+            <div class="editor-static-card">
+              <div class="editor-block-head">
+                <strong style="font-size:12px;">Tanda Tangan Kiri</strong>
+                <button type="button" id="btnToggleSigLeft" class="btn btn-danger-ghost btn-xs">✕</button>
+              </div>
               <input id="editorSigLeft" class="input" placeholder="Klien / Orang Tua / Wali" />
-            </label>
-            <label class="editor-block">
-              <span>Tanda Tangan Kanan</span>
+            </div>
+            <div class="editor-static-card">
+              <div class="editor-block-head">
+                <strong style="font-size:12px;">Tanda Tangan Kanan</strong>
+                <button type="button" id="btnToggleSigRight" class="btn btn-danger-ghost btn-xs">✕</button>
+              </div>
               <input id="editorSigRight" class="input" placeholder="Petugas / Pemeriksa" />
-            </label>
+            </div>
           </div>
         </div>
       </div>

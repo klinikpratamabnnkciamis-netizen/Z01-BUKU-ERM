@@ -19,6 +19,8 @@ const state = {
   editorStaticSections: [],
   editorTableCols: [],
   editorTableMeta: null,
+  editorShowSigLeft: true,
+  editorShowSigRight: true,
   selectedPatientId: null,
   activeFormKey: 'form-01',
   paperSize: 'A4',
@@ -455,7 +457,8 @@ function getActiveSchema(formKey) {
     fields: Array.isArray(ov.fields) ? ov.fields : base.fields,
     staticSections: Array.isArray(ov.staticSections) ? ov.staticSections : base.staticSections,
     table: ov.table && ov.table.columns && ov.table.columns.length ? ov.table : base.table,
-    showSignature: ov.showSignature !== undefined ? ov.showSignature : base.showSignature,
+    showSigLeft: ov.showSigLeft !== undefined ? ov.showSigLeft : base.showSigLeft,
+    showSigRight: ov.showSigRight !== undefined ? ov.showSigRight : base.showSigRight,
     signatureLeft: ov.signatureLeft !== undefined ? ov.signatureLeft : base.signatureLeft,
     signatureRight: ov.signatureRight !== undefined ? ov.signatureRight : base.signatureRight,
   };
@@ -501,19 +504,15 @@ function renderActiveForm() {
   const staticHtml = renderStaticSectionsHtml(schema.staticSections);
   const tableHtml = renderTableHtml(schema.table, savedData);
 
-  const sigHtml = schema.showSignature === false ? '' : `
-      <div class="signature-row">
-        <div class="signature-box">
-          <div>${escapeHtml(schema.signatureLeft || 'Klien / Orang Tua / Wali')}</div>
-          <div class="signature-space"></div>
-          <div>( ........................................ )</div>
-        </div>
-        <div class="signature-box">
-          <div>Ciamis, ....................<br/>${escapeHtml(schema.signatureRight || 'Petugas / Pemeriksa')}</div>
-          <div class="signature-space"></div>
-          <div>( ........................................ )</div>
-        </div>
-      </div>`;
+  const showLeft = schema.showSigLeft !== false;
+  const showRight = schema.showSigRight !== false;
+  const sigLeftHtml = showLeft
+    ? `<div class="signature-box"><div>${escapeHtml(schema.signatureLeft || 'Klien / Orang Tua / Wali')}</div><div class="signature-space"></div><div>( ........................................ )</div></div>`
+    : '<div class="signature-box"></div>';
+  const sigRightHtml = showRight
+    ? `<div class="signature-box"><div>Ciamis, ....................<br/>${escapeHtml(schema.signatureRight || 'Petugas / Pemeriksa')}</div><div class="signature-space"></div><div>( ........................................ )</div></div>`
+    : '<div class="signature-box"></div>';
+  const sigHtml = !showLeft && !showRight ? '' : `<div class="signature-row">${sigLeftHtml}${sigRightHtml}</div>`;
 
   el('formBody').innerHTML = `
     <form id="activeErmForm" class="erm-form-fields">
@@ -840,6 +839,22 @@ function renderEditorTableCols() {
   });
 }
 
+function syncSigToggleUI() {
+  const btnL = el('btnToggleSigLeft');
+  const inpL = el('editorSigLeft');
+  btnL.textContent = state.editorShowSigLeft ? '✕' : '+';
+  btnL.className = state.editorShowSigLeft ? 'btn btn-danger-ghost btn-xs' : 'btn btn-primary btn-xs';
+  btnL.title = state.editorShowSigLeft ? 'Sembunyikan tanda tangan kiri' : 'Munculkan tanda tangan kiri';
+  inpL.disabled = !state.editorShowSigLeft;
+
+  const btnR = el('btnToggleSigRight');
+  const inpR = el('editorSigRight');
+  btnR.textContent = state.editorShowSigRight ? '✕' : '+';
+  btnR.className = state.editorShowSigRight ? 'btn btn-danger-ghost btn-xs' : 'btn btn-primary btn-xs';
+  btnR.title = state.editorShowSigRight ? 'Sembunyikan tanda tangan kanan' : 'Munculkan tanda tangan kanan';
+  inpR.disabled = !state.editorShowSigRight;
+}
+
 function openFormEditor() {
   const schema = getActiveSchema(state.activeFormKey);
   el('formEditorTitle').textContent = `Edit Full Formulir: ${schema.num}. ${schema.title}`;
@@ -864,9 +879,11 @@ function openFormEditor() {
   state.editorTableMeta = schema.table ? { ...schema.table } : null;
   state.editorTableCols = schema.table ? schema.table.columns.map((c) => ({ ...c })) : [];
 
-  el('editorShowSig').checked = schema.showSignature !== false;
+  state.editorShowSigLeft = schema.showSigLeft !== false;
+  state.editorShowSigRight = schema.showSigRight !== false;
   el('editorSigLeft').value = schema.signatureLeft || 'Klien / Orang Tua / Wali';
   el('editorSigRight').value = schema.signatureRight || 'Petugas / Pemeriksa';
+  syncSigToggleUI();
 
   renderEditorFields();
   renderEditorStaticSections();
@@ -1058,6 +1075,16 @@ function bindEvents() {
     renderEditorFields();
   });
 
+  el('btnToggleSigLeft').addEventListener('click', () => {
+    state.editorShowSigLeft = !state.editorShowSigLeft;
+    syncSigToggleUI();
+  });
+
+  el('btnToggleSigRight').addEventListener('click', () => {
+    state.editorShowSigRight = !state.editorShowSigRight;
+    syncSigToggleUI();
+  });
+
   el('btnAddStaticSection').addEventListener('click', () => {
     state.editorStaticSections.push({ heading: 'PERNYATAAN', items: ['Poin pernyataan baru...'] });
     renderEditorStaticSections();
@@ -1079,7 +1106,8 @@ function bindEvents() {
         fields: state.editorFields.filter((f) => f.label && f.label.trim()),
         staticSections: state.editorStaticSections,
         table: tablePayload,
-        showSignature: el('editorShowSig').checked,
+        showSigLeft: state.editorShowSigLeft,
+        showSigRight: state.editorShowSigRight,
         signatureLeft: el('editorSigLeft').value.trim(),
         signatureRight: el('editorSigRight').value.trim(),
       };
