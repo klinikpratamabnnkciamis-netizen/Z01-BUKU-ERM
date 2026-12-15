@@ -486,6 +486,9 @@ function renderActiveForm() {
   };
 
   const buildControl = (field) => {
+    if (field.type === 'blank') {
+      return `<input class="input input-blank" type="text" name="${escapeHtml(field.id)}" value="" />`;
+    }
     const val = savedData[field.id] ?? getPatientAutoVal(field);
     if (field.type === 'textarea') {
       return `<textarea class="input" name="${escapeHtml(field.id)}" rows="3" placeholder="${escapeHtml(field.placeholder || '')}">${escapeHtml(val)}</textarea>`;
@@ -732,6 +735,7 @@ function renderEditorFields() {
             <option value="date" ${f.type === 'date' ? 'selected' : ''}>Tanggal</option>
             <option value="time" ${f.type === 'time' ? 'selected' : ''}>Jam</option>
             <option value="select" ${f.type === 'select' ? 'selected' : ''}>Pilihan</option>
+            <option value="blank" ${f.type === 'blank' ? 'selected' : ''}>Blank (Kosong)</option>
           </select>
           <select class="input ed-full">
             <option value="0" ${!f.full ? 'selected' : ''}>1/2 Baris</option>
