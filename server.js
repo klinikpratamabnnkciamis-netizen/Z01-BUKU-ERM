@@ -488,8 +488,40 @@ function handleApi(req, res, urlObj) {
       return parseBody(req)
         .then((body) => {
           const fields = Array.isArray(body.fields) ? body.fields : [];
+          const staticSections = Array.isArray(body.staticSections)
+            ? body.staticSections
+                .filter((s) => s && (sanitizeText(s.heading) || Array.isArray(s.items)))
+                .map((s) => ({
+                  heading: sanitizeText(s.heading),
+                  items: Array.isArray(s.items) ? s.items.map((x) => sanitizeText(x)).filter(Boolean) : [],
+                }))
+            : undefined;
+          const patientStripFields = Array.isArray(body.patientStripFields)
+            ? body.patientStripFields.map((x) => sanitizeText(x)).filter(Boolean)
+            : undefined;
+          const table = body.table && typeof body.table === 'object'
+            ? {
+                id: sanitizeText(body.table.id),
+                fixedRows: body.table.fixedRows ? Number(body.table.fixedRows) : undefined,
+                dynamicRows: Boolean(body.table.dynamicRows),
+                rowPrefix: sanitizeText(body.table.rowPrefix),
+                columns: Array.isArray(body.table.columns)
+                  ? body.table.columns
+                      .filter((c) => c && sanitizeText(c.key) && sanitizeText(c.label))
+                      .map((c) => ({
+                        key: sanitizeText(c.key),
+                        label: sanitizeText(c.label),
+                        type: sanitizeText(c.type) || 'text',
+                        readonly: Boolean(c.readonly),
+                        placeholder: sanitizeText(c.placeholder),
+                      }))
+                  : [],
+              }
+            : undefined;
+
           overrides[formKey] = {
             docTitle: sanitizeText(body.docTitle),
+            patientStripFields,
             fields: fields
               .filter((f) => f && sanitizeText(f.id) && sanitizeText(f.label))
               .map((f) => ({
@@ -502,6 +534,10 @@ function handleApi(req, res, urlObj) {
                   ? f.options.map((o) => sanitizeText(o)).filter(Boolean)
                   : undefined,
               })),
+            staticSections,
+            table,
+            signatureLeft: body.signatureLeft !== undefined ? sanitizeText(body.signatureLeft) : undefined,
+            signatureRight: body.signatureRight !== undefined ? sanitizeText(body.signatureRight) : undefined,
             updatedAt: new Date().toISOString(),
           };
           writeJson(OVERRIDES_FILE, overrides);

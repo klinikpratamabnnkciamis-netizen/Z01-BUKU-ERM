@@ -284,19 +284,57 @@
   <div id="formEditorModal" class="modal hidden no-print" role="dialog" aria-modal="true">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3 id="formEditorTitle">Edit Kolom Formulir</h3>
+        <h3 id="formEditorTitle">Edit Full Formulir</h3>
         <button type="button" class="btn-icon" data-close-modal="formEditorModal">&times;</button>
       </div>
       <div class="form-editor-body">
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;margin-bottom:12px;">
-          Judul Dokumen Formulir
+        <label class="editor-block">
+          <span>Judul Dokumen Formulir</span>
           <input id="editorDocTitle" class="input" placeholder="Judul yang tampil di kop formulir" />
         </label>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;">Daftar Kolom Isian</strong>
-          <button type="button" id="btnAddEditorField" class="btn btn-secondary btn-xs">+ Tambah Kolom</button>
+
+        <div class="editor-block">
+          <span>Identitas Pasien di Atas Kertas</span>
+          <div id="editorStripChecks" class="editor-strip-checks"></div>
         </div>
-        <div id="editorFieldsList" class="editor-fields-list"></div>
+
+        <div class="editor-block">
+          <div class="editor-block-head">
+            <span>Daftar Kolom Isian</span>
+            <button type="button" id="btnAddEditorField" class="btn btn-secondary btn-xs">+ Tambah Kolom</button>
+          </div>
+          <div id="editorFieldsList" class="editor-fields-list"></div>
+        </div>
+
+        <div class="editor-block">
+          <div class="editor-block-head">
+            <span>Teks Pernyataan / Poin-Poin</span>
+            <button type="button" id="btnAddStaticSection" class="btn btn-secondary btn-xs">+ Tambah Blok Teks</button>
+          </div>
+          <div id="editorStaticList" class="editor-fields-list"></div>
+        </div>
+
+        <div id="editorTableWrap" class="editor-block hidden">
+          <div class="editor-block-head">
+            <span>Pengaturan Kolom Tabel</span>
+            <label style="font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;">
+              Jumlah Baris Tetap:
+              <input id="editorTableRows" type="number" min="0" max="50" class="input input-compact" style="width:72px;" />
+            </label>
+          </div>
+          <div id="editorTableColsList" class="editor-fields-list"></div>
+        </div>
+
+        <div class="editor-sig-grid">
+          <label class="editor-block">
+            <span>Tanda Tangan Kiri</span>
+            <input id="editorSigLeft" class="input" placeholder="Klien / Orang Tua / Wali" />
+          </label>
+          <label class="editor-block">
+            <span>Tanda Tangan Kanan</span>
+            <input id="editorSigRight" class="input" placeholder="Petugas / Pemeriksa" />
+          </label>
+        </div>
       </div>
       <div class="modal-footer" style="justify-content:space-between;margin-top:14px;">
         <button type="button" id="btnResetFormSchema" class="btn btn-danger-ghost btn-sm">Reset ke Default</button>

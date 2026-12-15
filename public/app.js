@@ -1,9 +1,24 @@
+const PATIENT_STRIP_OPTIONS = [
+  { key: 'noRm', label: 'No. RM' },
+  { key: 'nama', label: 'Nama' },
+  { key: 'jkUmur', label: 'JK / Umur' },
+  { key: 'nik', label: 'NIK' },
+  { key: 'tanggalLahir', label: 'Tgl Lahir' },
+  { key: 'telepon', label: 'Telepon' },
+  { key: 'alamat', label: 'Alamat' },
+];
+
+const DEFAULT_STRIP_KEYS = PATIENT_STRIP_OPTIONS.map((o) => o.key);
+
 const state = {
   patients: [],
   visits: [],
   formsByKey: {},
   formOverrides: {},
   editorFields: [],
+  editorStaticSections: [],
+  editorTableCols: [],
+  editorTableMeta: null,
   selectedPatientId: null,
   activeFormKey: 'form-01',
   paperSize: 'A4',
@@ -162,6 +177,23 @@ async function selectPatient(id) {
   renderActiveForm();
 }
 
+function renderPatientStripForSchema(p, schema) {
+  if (!p) return;
+  const keys = Array.isArray(schema.patientStripFields) ? schema.patientStripFields : DEFAULT_STRIP_KEYS;
+  const map = {
+    noRm: `<div><strong>No. RM:</strong> ${escapeHtml(p.noRm)}</div>`,
+    nama: `<div><strong>Nama:</strong> ${escapeHtml(p.nama)}</div>`,
+    jkUmur: `<div><strong>JK / Umur:</strong> ${p.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki'} / ${calcAge(p.tanggalLahir)}</div>`,
+    nik: `<div><strong>NIK:</strong> ${escapeHtml(p.nik || '-')}</div>`,
+    tanggalLahir: `<div><strong>Tgl Lahir:</strong> ${escapeHtml(p.tanggalLahir || '-')}</div>`,
+    telepon: `<div><strong>Telepon:</strong> ${escapeHtml(p.telepon || '-')}</div>`,
+    alamat: `<div style="grid-column: span 3;"><strong>Alamat:</strong> ${escapeHtml(p.alamat || '-')}</div>`,
+  };
+  const html = keys.map((k) => map[k]).filter(Boolean).join('');
+  el('docPatientStrip').innerHTML = html;
+  el('docPatientStrip').classList.toggle('hidden', !html);
+}
+
 function renderPatientDetail(p) {
   el('detailNoRm').textContent = p.noRm;
   el('detailNama').textContent = p.nama;
@@ -174,15 +206,7 @@ function renderPatientDetail(p) {
     alergiBadge.classList.add('hidden');
   }
 
-  el('docPatientStrip').innerHTML = `
-    <div><strong>No. RM:</strong> ${escapeHtml(p.noRm)}</div>
-    <div><strong>Nama:</strong> ${escapeHtml(p.nama)}</div>
-    <div><strong>JK / Umur:</strong> ${p.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki'} / ${calcAge(p.tanggalLahir)}</div>
-    <div><strong>NIK:</strong> ${escapeHtml(p.nik || '-')}</div>
-    <div><strong>Tgl Lahir:</strong> ${escapeHtml(p.tanggalLahir || '-')}</div>
-    <div><strong>Telepon:</strong> ${escapeHtml(p.telepon || '-')}</div>
-    <div style="grid-column: span 3;"><strong>Alamat:</strong> ${escapeHtml(p.alamat || '-')}</div>
-  `;
+  renderPatientStripForSchema(p, getActiveSchema(state.activeFormKey));
 }
 
 async function loadPatientForms() {
@@ -427,13 +451,20 @@ function getActiveSchema(formKey) {
   return {
     ...base,
     docTitle: ov.docTitle || base.docTitle,
+    patientStripFields: Array.isArray(ov.patientStripFields) ? ov.patientStripFields : base.patientStripFields,
     fields: Array.isArray(ov.fields) ? ov.fields : base.fields,
+    staticSections: Array.isArray(ov.staticSections) ? ov.staticSections : base.staticSections,
+    table: ov.table && ov.table.columns && ov.table.columns.length ? ov.table : base.table,
+    signatureLeft: ov.signatureLeft !== undefined ? ov.signatureLeft : base.signatureLeft,
+    signatureRight: ov.signatureRight !== undefined ? ov.signatureRight : base.signatureRight,
   };
 }
 
 function renderActiveForm() {
   if (!state.selectedPatientId) return;
   const schema = getActiveSchema(state.activeFormKey);
+  const activePatient = state.patients.find((p) => p.id === state.selectedPatientId);
+  renderPatientStripForSchema(activePatient, schema);
   const savedRecord = state.formsByKey[schema.key];
   const savedData = (savedRecord && savedRecord.data) || {};
 
@@ -477,18 +508,18 @@ function renderActiveForm() {
       ${specialHtml}
       <div class="signature-row">
         <div class="signature-box">
-          <div>Klien / Orang Tua / Wali</div>
+          <div>${escapeHtml(schema.signatureLeft || 'Klien / Orang Tua / Wali')}</div>
           <div class="signature-space"></div>
           <div>( ........................................ )</div>
         </div>
         <div class="signature-box">
-          <div>Ciamis, ....................<br/>Petugas / Pemeriksa</div>
+          <div>Ciamis, ....................<br/>${escapeHtml(schema.signatureRight || 'Petugas / Pemeriksa')}</div>
           <div class="signature-space"></div>
           <div>( ........................................ )</div>
         </div>
       </div>
       <div class="erm-form-actions no-print">
-        <button type="button" id="btnEditFormSchema" class="btn btn-secondary">Edit Kolom Form</button>
+        <button type="button" id="btnEditFormSchema" class="btn btn-secondary">Edit Full Form</button>
         <button type="submit" class="btn btn-primary">Simpan Formulir</button>
       </div>
     </form>
@@ -731,15 +762,110 @@ function renderEditorFields() {
   });
 }
 
+function renderEditorStaticSections() {
+  const box = el('editorStaticList');
+  if (!state.editorStaticSections.length) {
+    box.innerHTML = '<p style="color:#64748b;font-size:12px;margin:4px 0;">Tidak ada blok teks pernyataan. Klik + Tambah Blok Teks jika perlu.</p>';
+    return;
+  }
+  box.innerHTML = state.editorStaticSections
+    .map((sec, idx) => `
+      <div class="editor-static-card" data-st-idx="${idx}">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input class="input ed-st-head" value="${escapeHtml(sec.heading || '')}" placeholder="Judul blok (contoh: MENYATAKAN)" />
+          <button type="button" class="btn btn-danger-ghost btn-xs ed-st-del">Hapus</button>
+        </div>
+        <textarea class="input ed-st-items" rows="3" placeholder="Satu poin per baris...">${escapeHtml((sec.items || []).join('\n'))}</textarea>
+      </div>
+    `)
+    .join('');
+
+  box.querySelectorAll('.editor-static-card').forEach((card) => {
+    const idx = Number(card.dataset.stIdx);
+    card.querySelector('.ed-st-head').addEventListener('input', (e) => {
+      state.editorStaticSections[idx].heading = e.target.value;
+    });
+    card.querySelector('.ed-st-items').addEventListener('input', (e) => {
+      state.editorStaticSections[idx].items = e.target.value.split('\n').map((s) => s.trim()).filter(Boolean);
+    });
+    card.querySelector('.ed-st-del').addEventListener('click', () => {
+      state.editorStaticSections.splice(idx, 1);
+      renderEditorStaticSections();
+    });
+  });
+}
+
+function renderEditorTableCols() {
+  const wrap = el('editorTableWrap');
+  if (!state.editorTableMeta) {
+    wrap.classList.add('hidden');
+    return;
+  }
+  wrap.classList.remove('hidden');
+  el('editorTableRows').value = state.editorTableMeta.fixedRows || 0;
+  const list = el('editorTableColsList');
+  list.innerHTML = state.editorTableCols
+    .map((col, idx) => `
+      <div class="editor-field-row" data-tc-idx="${idx}">
+        <input class="input ed-tc-label" value="${escapeHtml(col.label)}" placeholder="Judul kolom tabel" />
+        <select class="input ed-tc-type" ${col.readonly ? 'disabled' : ''}>
+          <option value="text" ${col.type === 'text' ? 'selected' : ''}>Teks</option>
+          <option value="textarea" ${col.type === 'textarea' ? 'selected' : ''}>Paragraf</option>
+          <option value="date" ${col.type === 'date' ? 'selected' : ''}>Tanggal</option>
+        </select>
+        <span style="font-size:11.5px;color:#64748b;">${col.readonly ? 'Otomatis' : 'Isian'}</span>
+        <div class="editor-row-btns">
+          <button type="button" class="btn btn-danger-ghost btn-xs ed-tc-del" ${col.readonly ? 'disabled' : ''}>✕</button>
+        </div>
+      </div>
+    `)
+    .join('');
+
+  list.querySelectorAll('.editor-field-row').forEach((row) => {
+    const idx = Number(row.dataset.tcIdx);
+    row.querySelector('.ed-tc-label').addEventListener('input', (e) => {
+      state.editorTableCols[idx].label = e.target.value;
+    });
+    row.querySelector('.ed-tc-type').addEventListener('change', (e) => {
+      state.editorTableCols[idx].type = e.target.value;
+    });
+    row.querySelector('.ed-tc-del').addEventListener('click', () => {
+      state.editorTableCols.splice(idx, 1);
+      renderEditorTableCols();
+    });
+  });
+}
+
 function openFormEditor() {
   const schema = getActiveSchema(state.activeFormKey);
-  el('formEditorTitle').textContent = `Edit Kolom: ${schema.num}. ${schema.title}`;
+  el('formEditorTitle').textContent = `Edit Full Formulir: ${schema.num}. ${schema.title}`;
   el('editorDocTitle').value = schema.docTitle || schema.title;
+
+  const activeStrip = Array.isArray(schema.patientStripFields) ? schema.patientStripFields : DEFAULT_STRIP_KEYS;
+  el('editorStripChecks').innerHTML = PATIENT_STRIP_OPTIONS.map((opt) => `
+    <label>
+      <input type="checkbox" class="ed-strip-chk" value="${escapeHtml(opt.key)}" ${activeStrip.includes(opt.key) ? 'checked' : ''} />
+      ${escapeHtml(opt.label)}
+    </label>
+  `).join('');
+
   state.editorFields = (schema.fields || []).map((f) => ({
     ...f,
     options: Array.isArray(f.options) ? [...f.options] : undefined,
   }));
+  state.editorStaticSections = (schema.staticSections || []).map((s) => ({
+    heading: s.heading || '',
+    items: Array.isArray(s.items) ? [...s.items] : [],
+  }));
+  state.editorTableMeta = schema.table ? { ...schema.table } : null;
+  state.editorTableCols = schema.table ? schema.table.columns.map((c) => ({ ...c })) : [];
+
+  el('editorSigLeft').value = schema.signatureLeft || 'Klien / Orang Tua / Wali';
+  el('editorSigRight').value = schema.signatureRight || 'Petugas / Pemeriksa';
+
   renderEditorFields();
+  renderEditorStaticSections();
+  renderEditorTableCols();
   openModal('formEditorModal');
 }
 
@@ -927,11 +1053,29 @@ function bindEvents() {
     renderEditorFields();
   });
 
+  el('btnAddStaticSection').addEventListener('click', () => {
+    state.editorStaticSections.push({ heading: 'PERNYATAAN', items: ['Poin pernyataan baru...'] });
+    renderEditorStaticSections();
+  });
+
   el('btnSaveFormSchema').addEventListener('click', async () => {
     try {
+      const stripKeys = Array.from(el('editorStripChecks').querySelectorAll('.ed-strip-chk:checked')).map((c) => c.value);
+      const tablePayload = state.editorTableMeta
+        ? {
+            ...state.editorTableMeta,
+            fixedRows: Number(el('editorTableRows').value) || undefined,
+            columns: state.editorTableCols.filter((c) => c.label && c.label.trim()),
+          }
+        : undefined;
       const payload = {
         docTitle: el('editorDocTitle').value.trim(),
+        patientStripFields: stripKeys,
         fields: state.editorFields.filter((f) => f.label && f.label.trim()),
+        staticSections: state.editorStaticSections,
+        table: tablePayload,
+        signatureLeft: el('editorSigLeft').value.trim(),
+        signatureRight: el('editorSigRight').value.trim(),
       };
       const res = await api(`/api/form-overrides/${encodeURIComponent(state.activeFormKey)}`, {
         method: 'PUT',
@@ -940,7 +1084,7 @@ function bindEvents() {
       state.formOverrides[state.activeFormKey] = res.override;
       closeModal('formEditorModal');
       renderActiveForm();
-      showToast('Perubahan kolom formulir disimpan (aman saat Update).');
+      showToast('Perubahan full formulir disimpan (aman saat Update).');
     } catch (err) {
       showToast(`Gagal menyimpan: ${err.message}`);
     }
