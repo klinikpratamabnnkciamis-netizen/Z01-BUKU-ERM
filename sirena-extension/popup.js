@@ -11,6 +11,15 @@ async function getActiveTab() {
   return tab;
 }
 
+async function sendToTab(tabId, message) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, message);
+  } catch {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+    return await chrome.tabs.sendMessage(tabId, message);
+  }
+}
+
 async function loadErmPatients() {
   const sel = document.getElementById('ermPatients');
   try {
@@ -42,7 +51,7 @@ document.getElementById('btnPull').addEventListener('click', async () => {
     if (!tab || !String(tab.url || '').includes('sirena.bnn.go.id')) {
       return setStatus('Buka halaman Data Pasien di sirena.bnn.go.id terlebih dahulu.', true);
     }
-    const readRes = await chrome.tabs.sendMessage(tab.id, { type: 'READ_SIRENA' });
+    const readRes = await sendToTab(tab.id, { type: 'READ_SIRENA' });
     if (!readRes || !readRes.ok || !readRes.data.nama) {
       return setStatus('Data pasien tidak terbaca. Pastikan halaman Edit/Detail Pasien terbuka.', true);
     }
@@ -73,7 +82,7 @@ document.getElementById('btnPush').addEventListener('click', async () => {
     if (!patient) {
       return setStatus('Pilih pasien dari daftar Buku ERM terlebih dahulu.', true);
     }
-    const res = await chrome.tabs.sendMessage(tab.id, { type: 'FILL_SIRENA', patient });
+    const res = await sendToTab(tab.id, { type: 'FILL_SIRENA', patient });
     setStatus(`Berhasil mengisi ${res?.filled || 0} kolom di halaman SIRENA. Cek kembali lalu klik Simpan di SIRENA.`);
   } catch (err) {
     setStatus(`Error: ${err.message}`, true);

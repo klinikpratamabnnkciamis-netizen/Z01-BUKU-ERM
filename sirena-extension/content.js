@@ -1,4 +1,7 @@
 (function () {
+  if (window.__sirenaErmSyncLoaded) return;
+  window.__sirenaErmSyncLoaded = true;
+
   function norm(str) {
     return String(str || '').toLowerCase().replace(/\s+/g, ' ').trim();
   }
