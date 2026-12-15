@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Buku ERM — Klinik Pratama BNNK Ciamis</title>
   <link rel="stylesheet" href="/styles.css" />
+  <style id="dynamicPageStyle"></style>
 </head>
 <body>
   <div class="app-shell">
@@ -17,27 +18,22 @@
         </div>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <span class="stat-label">Pasien</span>
-          <strong id="statPatients">0</strong>
+      <div class="sidebar-patient-box">
+        <div class="sidebar-patient-head">
+          <span>Pasien Aktif</span>
+          <button id="btnNewPatient" class="btn btn-primary btn-xs">+ Pasien</button>
         </div>
-        <div class="stat-box">
-          <span class="stat-label">Hari Ini</span>
-          <strong id="statToday">0</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Kunjungan</span>
-          <strong id="statVisits">0</strong>
+        <input id="searchPatient" type="search" class="input input-sm-full" placeholder="Cari No. RM, NIK, nama..." />
+        <select id="patientSelect" class="input input-sm-full"></select>
+        <div class="stats-mini">
+          <span>Pasien: <strong id="statPatients">0</strong></span>
+          <span>Hari Ini: <strong id="statToday">0</strong></span>
+          <span>Kunjungan: <strong id="statVisits">0</strong></span>
         </div>
       </div>
 
-      <div class="sidebar-actions">
-        <button id="btnNewPatient" class="btn btn-primary btn-full">+ Pasien Baru</button>
-        <input id="searchPatient" type="search" class="input" placeholder="Cari No. RM, NIK, nama..." />
-      </div>
-
-      <div id="patientList" class="patient-list"></div>
+      <div class="nav-section-label">Daftar Formulir Rekam Medis</div>
+      <nav id="formNav" class="form-nav" aria-label="Daftar Formulir"></nav>
 
       <div class="sidebar-footer">
         <button id="btnExport" class="btn btn-ghost btn-sm" title="Unduh backup JSON">Backup</button>
@@ -50,45 +46,74 @@
     </aside>
 
     <main class="main-content">
-      <div id="emptyState" class="empty-state">
+      <div id="emptyState" class="empty-state no-print">
         <div class="empty-card">
           <h2>Selamat Datang di Buku ERM</h2>
-          <p>Pilih pasien di daftar sebelah kiri atau daftarkan pasien baru untuk mulai mencatat Rekam Medis Elektronik (SOAP &amp; Tanda Vital).</p>
+          <p>Pilih pasien di sebelah kiri atau daftarkan pasien baru untuk mengisi 17 formulir Rekam Medis, melihat <strong>Review Kertas (A4/F4)</strong>, dan ekspor ke <strong>PDF</strong>.</p>
           <button id="btnEmptyNewPatient" class="btn btn-primary">+ Daftarkan Pasien Baru</button>
         </div>
       </div>
 
       <section id="patientWorkspace" class="workspace hidden">
-        <div class="print-header only-print">
-          <h2>KLINIK PRATAMA BNNK CIAMIS</h2>
-          <p>Ringkasan Rekam Medis Elektronik (ERM)</p>
-        </div>
-
-        <header class="patient-card">
-          <div class="patient-card-top">
-            <div>
-              <div class="patient-title-row">
-                <span id="detailNoRm" class="rm-badge">RM-0001</span>
-                <h2 id="detailNama">-</h2>
-                <span id="detailAlergiBadge" class="allergy-badge hidden">Alergi: -</span>
-              </div>
-              <div id="detailMeta" class="patient-meta"></div>
-            </div>
-            <div class="patient-actions no-print">
-              <button id="btnNewVisit" class="btn btn-primary">+ Catat Kunjungan (SOAP)</button>
-              <button id="btnPrint" class="btn btn-secondary">Cetak RM</button>
-              <button id="btnEditPatient" class="btn btn-ghost">Edit</button>
-              <button id="btnDeletePatient" class="btn btn-danger-ghost">Hapus</button>
-            </div>
+        <div class="workspace-toolbar no-print">
+          <div class="toolbar-patient">
+            <span id="detailNoRm" class="rm-badge">RM-0001</span>
+            <strong id="detailNama">-</strong>
+            <span id="detailAlergiBadge" class="allergy-badge hidden">Alergi: -</span>
+            <button id="btnEditPatient" class="btn btn-ghost btn-xs">Edit Pasien</button>
+            <button id="btnDeletePatient" class="btn btn-danger-ghost btn-xs">Hapus</button>
           </div>
-        </header>
-
-        <div class="visits-toolbar no-print">
-          <h3>Riwayat Kunjungan &amp; Pemeriksaan</h3>
-          <input id="searchVisit" type="search" class="input input-sm" placeholder="Filter diagnosa, keluhan, terapi..." />
+          <div class="toolbar-print">
+            <label class="paper-select-wrap">
+              <span>Kertas:</span>
+              <select id="paperSizeSelect" class="input input-compact">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 (215 × 330 mm)</option>
+              </select>
+            </label>
+            <button id="btnReviewPaper" class="btn btn-secondary">Review Kertas</button>
+            <button id="btnPdf" class="btn btn-primary">PDF</button>
+          </div>
         </div>
 
-        <div id="visitList" class="visit-list"></div>
+        <div id="paperContainer" class="paper-container">
+          <article id="paperSheet" class="paper-sheet paper-a4">
+            <div class="punch-margin-guide no-print" title="Space sisi kanan 2,5 cm untuk pembolong kertas">
+              <span>Pembolong Kertas (2,5 cm)</span>
+            </div>
+
+            <header class="doc-kop">
+              <div class="doc-kop-title">
+                <h2>KLINIK PRATAMA BNNK CIAMIS</h2>
+                <p>Badan Narkotika Nasional Kabupaten Ciamis • Buku Rekam Medis Elektronik (ERM)</p>
+              </div>
+              <div class="doc-kop-meta">
+                <div><strong>No. RM:</strong> <span id="docNoRm">-</span></div>
+                <div><strong>Kertas:</strong> <span id="docPaperLabel">A4</span></div>
+              </div>
+            </header>
+
+            <div id="docPatientStrip" class="doc-patient-strip"></div>
+
+            <div class="doc-form-header">
+              <h3 id="activeFormTitle">-</h3>
+              <span id="activeFormSavedAt" class="saved-badge no-print">Belum disimpan</span>
+            </div>
+
+            <div id="formBody" class="form-body"></div>
+
+            <div id="visitSection" class="visit-section hidden">
+              <div class="visits-toolbar no-print">
+                <h4>Riwayat Kunjungan &amp; Pemeriksaan (SOAP)</h4>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input id="searchVisit" type="search" class="input input-sm" placeholder="Filter diagnosa, keluhan..." />
+                  <button id="btnNewVisit" class="btn btn-primary btn-sm">+ Catat Kunjungan</button>
+                </div>
+              </div>
+              <div id="visitList" class="visit-list"></div>
+            </div>
+          </article>
+        </div>
       </section>
     </main>
   </div>

@@ -28,13 +28,9 @@ body {
   display: none !important;
 }
 
-.only-print {
-  display: none;
-}
-
 .app-shell {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 310px 1fr;
   min-height: 100vh;
 }
 
@@ -51,117 +47,128 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--border);
 }
 
 .brand-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   background: var(--primary);
   color: #fff;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.5px;
+  font-size: 12px;
 }
 
 .brand h1 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .brand p {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.stat-box {
-  background: var(--bg);
-  border-radius: 8px;
-  padding: 8px;
-  text-align: center;
-}
-
-.stat-label {
-  display: block;
+  margin: 1px 0 0;
   font-size: 11px;
   color: var(--muted);
 }
 
-.stat-box strong {
-  font-size: 16px;
+.sidebar-patient-box {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f8fafc;
+}
+
+.sidebar-patient-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--primary);
 }
 
-.sidebar-actions {
-  padding: 12px 16px;
+.stats-mini {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 2px;
 }
 
-.patient-list {
+.stats-mini strong {
+  color: var(--text);
+}
+
+.nav-section-label {
+  padding: 8px 14px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+
+.form-nav {
   flex: 1;
   overflow-y: auto;
-  padding: 8px;
+  padding: 4px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.patient-item {
+.form-nav-item {
   width: 100%;
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 10px 12px;
+  border-radius: 7px;
+  padding: 7px 10px;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 4px;
-}
-
-.patient-item:hover {
-  background: var(--bg);
-}
-
-.patient-item.active {
-  background: var(--primary-soft);
-  border-color: #99f6e4;
-}
-
-.patient-item-top {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
-}
-
-.patient-item strong {
-  font-size: 14px;
+  font: inherit;
+  font-size: 12.5px;
   color: var(--text);
 }
 
-.patient-item small {
-  font-size: 12px;
+.form-nav-item:hover {
+  background: var(--bg);
+}
+
+.form-nav-item.active {
+  background: var(--primary-soft);
+  border-color: #99f6e4;
+  color: #0f514b;
+  font-weight: 600;
+}
+
+.form-nav-num {
+  min-width: 22px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--bg);
   color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.form-nav-item.active .form-nav-num {
+  background: var(--primary);
+  color: #fff;
 }
 
 .sidebar-footer {
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
@@ -169,14 +176,12 @@ body {
 }
 
 .main-content {
-  padding: 24px;
-  max-width: 1100px;
-  width: 100%;
-  margin: 0 auto;
+  padding: 16px 20px 32px;
+  min-width: 0;
 }
 
 .empty-state {
-  min-height: 80vh;
+  min-height: 82vh;
   display: grid;
   place-items: center;
 }
@@ -186,51 +191,47 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 32px;
-  max-width: 480px;
+  max-width: 500px;
   text-align: center;
 }
 
-.empty-card h2 {
-  margin-top: 0;
-}
-
-.empty-card p {
-  color: var(--muted);
-  margin-bottom: 20px;
-}
-
-.patient-card {
+.workspace-toolbar {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.patient-card-top {
+  padding: 10px 14px;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
+  position: sticky;
+  top: 10px;
+  z-index: 20;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
-.patient-title-row {
+.toolbar-patient,
+.toolbar-print {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.patient-title-row h2 {
-  margin: 0;
-  font-size: 22px;
+.paper-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .rm-badge {
   background: var(--primary);
   color: #fff;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -239,69 +240,260 @@ body {
 .allergy-badge {
   background: var(--danger-soft);
   color: var(--danger);
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
 }
 
-.patient-meta {
-  margin-top: 10px;
+/* Paper & 2.5 cm Right Hole-Punch Space */
+.paper-container {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  color: var(--muted);
-  font-size: 13px;
+  justify-content: center;
+  overflow-x: auto;
+  padding-bottom: 24px;
 }
 
-.patient-actions {
+.paper-sheet {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 920px;
+  /* Ruang sisi kanan 2,5 cm (25mm) untuk pembolong kertas */
+  padding: 18mm 25mm 18mm 16mm;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+/* Mode Review Kertas (ukuran fisik A4 / F4) */
+.paper-container.review-mode {
+  background: #cbd5e1;
+  padding: 24px;
+  border-radius: var(--radius);
+}
+
+.paper-container.review-mode .paper-sheet {
+  border-radius: 2px;
+  border: 1px solid #94a3b8;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+  max-width: none;
+  flex-shrink: 0;
+}
+
+.paper-container.review-mode .paper-sheet.paper-a4 {
+  width: 210mm;
+  min-height: 297mm;
+}
+
+.paper-container.review-mode .paper-sheet.paper-f4 {
+  width: 215mm;
+  min-height: 330mm;
+}
+
+.punch-margin-guide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 25mm;
+  border-left: 1.5px dashed #94a3b8;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.07),
+    rgba(148, 163, 184, 0.07) 6px,
+    transparent 6px,
+    transparent 12px
+  );
   display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.punch-margin-guide span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  color: #64748b;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.doc-kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.doc-kop-title h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.3px;
+}
+
+.doc-kop-title p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.doc-kop-meta {
+  text-align: right;
+  font-size: 12px;
+}
+
+.doc-patient-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.doc-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.doc-form-header h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--primary);
+}
+
+.saved-badge {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.erm-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.erm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.erm-field.full {
+  grid-column: span 2;
+}
+
+.erm-field label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.erm-form-actions {
+  grid-column: span 2;
+  display: flex;
+  justify-content: flex-end;
   gap: 8px;
-  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.signature-row {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 18px;
+  padding-top: 10px;
+}
+
+.signature-box {
+  text-align: center;
+  font-size: 12px;
+}
+
+.signature-space {
+  height: 54px;
+}
+
+/* Review mode: jadikan input terlihat seperti teks dokumen cetak */
+.paper-container.review-mode .input,
+.paper-container.review-mode select.input,
+.paper-container.review-mode textarea.input {
+  border: none;
+  border-bottom: 1px dotted #94a3b8;
+  border-radius: 0;
+  padding: 3px 2px;
+  background: transparent;
+  resize: none;
+}
+
+.visit-section {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
 }
 
 .visits-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
-.visits-toolbar h3 {
+.visits-toolbar h4 {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .visit-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .visit-card {
-  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px 20px;
+  border-radius: 8px;
+  padding: 12px 14px;
 }
 
 .visit-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 10px;
-  margin-bottom: 12px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
   flex-wrap: wrap;
 }
 
 .visit-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+  font-size: 13px;
 }
 
 .poli-badge {
@@ -309,7 +501,7 @@ body {
   color: #0369a1;
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -317,44 +509,60 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .vital-chip {
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 12px;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 11.5px;
 }
 
 .soap-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
+  gap: 8px 14px;
 }
 
 .soap-item strong {
   display: block;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--primary);
-  margin-bottom: 2px;
 }
 
 .soap-item p {
   margin: 0;
-  font-size: 14px;
+  font-size: 12.5px;
   white-space: pre-wrap;
 }
 
 .input {
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 9px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   background: #fff;
+}
+
+.input-sm-full {
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.input-compact {
+  width: auto;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.input-sm {
+  max-width: 220px;
+  padding: 5px 8px;
+  font-size: 12.5px;
 }
 
 .input:focus {
@@ -362,31 +570,28 @@ body {
   border-color: var(--primary);
 }
 
-.input-sm {
-  max-width: 280px;
-}
-
 .btn {
   border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 8px 14px;
+  border-radius: 7px;
+  padding: 7px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-}
-
-.btn-full {
-  width: 100%;
+  gap: 5px;
 }
 
 .btn-sm {
-  padding: 6px 10px;
+  padding: 5px 9px;
   font-size: 12px;
+}
+
+.btn-xs {
+  padding: 4px 8px;
+  font-size: 11.5px;
 }
 
 .btn-primary {
@@ -402,6 +607,12 @@ body {
   background: var(--bg);
   color: var(--text);
   border-color: var(--border);
+}
+
+.btn-secondary.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
 }
 
 .btn-ghost {
@@ -525,7 +736,7 @@ body {
   z-index: 60;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 1fr;
   }
@@ -533,8 +744,13 @@ body {
     height: auto;
     position: static;
   }
-  .soap-grid {
+  .erm-form-fields,
+  .soap-grid,
+  .doc-patient-strip {
     grid-template-columns: 1fr;
+  }
+  .erm-field.full {
+    grid-column: span 1;
   }
 }
 
@@ -542,26 +758,38 @@ body {
   .no-print {
     display: none !important;
   }
-  .only-print {
-    display: block !important;
-    text-align: center;
-    margin-bottom: 16px;
-    border-bottom: 2px solid #000;
-    padding-bottom: 8px;
-  }
   body {
     background: #fff;
   }
-  .app-shell {
+  .app-shell,
+  .main-content,
+  .paper-container,
+  .paper-container.review-mode {
     display: block;
-  }
-  .main-content {
     padding: 0;
-    max-width: none;
+    margin: 0;
+    background: #fff;
   }
-  .visit-card,
-  .patient-card {
+  .paper-sheet,
+  .paper-container.review-mode .paper-sheet {
+    width: 100% !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    /* Margin kanan 2,5 cm diatur oleh @page agar berlaku di setiap halaman cetak */
+    padding: 0 !important;
+  }
+  .input,
+  select.input,
+  textarea.input {
+    border: none !important;
+    border-bottom: 1px dotted #94a3b8 !important;
+    border-radius: 0 !important;
+    padding: 2px 0 !important;
+    background: transparent !important;
+  }
+  .visit-card {
     break-inside: avoid;
-    border-color: #cbd5e1;
   }
 }

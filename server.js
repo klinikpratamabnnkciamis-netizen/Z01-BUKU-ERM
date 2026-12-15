@@ -12,6 +12,7 @@ const DATA_DIR = path.join(ROOT_DIR, 'data');
 const PID_FILE = path.join(ROOT_DIR, '.server.pid');
 const PATIENTS_FILE = path.join(DATA_DIR, 'patients.json');
 const VISITS_FILE = path.join(DATA_DIR, 'visits.json');
+const FORMS_FILE = path.join(DATA_DIR, 'forms.json');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -32,6 +33,9 @@ function ensureDataFiles() {
   }
   if (!fs.existsSync(VISITS_FILE)) {
     fs.writeFileSync(VISITS_FILE, '[]', 'utf8');
+  }
+  if (!fs.existsSync(FORMS_FILE)) {
+    fs.writeFileSync(FORMS_FILE, '[]', 'utf8');
   }
 }
 
@@ -219,6 +223,8 @@ function handleApi(req, res, urlObj) {
       writeJson(PATIENTS_FILE, patients);
       const visits = readJson(VISITS_FILE).filter((v) => v.patientId !== id);
       writeJson(VISITS_FILE, visits);
+      const forms = readJson(FORMS_FILE).filter((f) => f.patientId !== id);
+      writeJson(FORMS_FILE, forms);
       return sendJson(res, 200, { deleted: removed.id });
     }
   }
@@ -326,15 +332,65 @@ function handleApi(req, res, urlObj) {
     }
   }
 
+  if (method === 'GET' && pathname === '/api/forms') {
+    const patientId = urlObj.searchParams.get('patientId') || '';
+    const formKey = urlObj.searchParams.get('formKey') || '';
+    let forms = readJson(FORMS_FILE);
+    if (patientId) {
+      forms = forms.filter((f) => f.patientId === patientId);
+    }
+    if (formKey) {
+      forms = forms.filter((f) => f.formKey === formKey);
+    }
+    return sendJson(res, 200, { forms });
+  }
+
+  if (method === 'PUT' && pathname === '/api/forms') {
+    return parseBody(req)
+      .then((body) => {
+        const patientId = sanitizeText(body.patientId);
+        const formKey = sanitizeText(body.formKey);
+        if (!patientId || !formKey) {
+          return sendJson(res, 400, { error: 'patientId dan formKey wajib diisi.' });
+        }
+        const forms = readJson(FORMS_FILE);
+        const now = new Date().toISOString();
+        const idx = forms.findIndex((f) => f.patientId === patientId && f.formKey === formKey);
+        const payloadData = body.data && typeof body.data === 'object' ? body.data : {};
+        if (idx === -1) {
+          const record = {
+            id: crypto.randomUUID(),
+            patientId,
+            formKey,
+            data: payloadData,
+            createdAt: now,
+            updatedAt: now,
+          };
+          forms.push(record);
+          writeJson(FORMS_FILE, forms);
+          return sendJson(res, 200, { form: record });
+        }
+        forms[idx] = {
+          ...forms[idx],
+          data: payloadData,
+          updatedAt: now,
+        };
+        writeJson(FORMS_FILE, forms);
+        return sendJson(res, 200, { form: forms[idx] });
+      })
+      .catch((err) => sendJson(res, 400, { error: err.message }));
+  }
+
   if (method === 'GET' && pathname === '/api/export') {
     const patients = readJson(PATIENTS_FILE);
     const visits = readJson(VISITS_FILE);
+    const forms = readJson(FORMS_FILE);
     const filename = `backup-erm-${new Date().toISOString().slice(0, 10)}.json`;
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Disposition': `attachment; filename="${filename}"`,
     });
-    return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), patients, visits }, null, 2));
+    return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), patients, visits, forms }, null, 2));
   }
 
   if (method === 'POST' && pathname === '/api/import') {
@@ -345,9 +401,13 @@ function handleApi(req, res, urlObj) {
         }
         writeJson(PATIENTS_FILE, body.patients);
         writeJson(VISITS_FILE, body.visits);
+        if (Array.isArray(body.forms)) {
+          writeJson(FORMS_FILE, body.forms);
+        }
         return sendJson(res, 200, {
           importedPatients: body.patients.length,
           importedVisits: body.visits.length,
+          importedForms: Array.isArray(body.forms) ? body.forms.length : 0,
         });
       })
       .catch((err) => sendJson(res, 400, { error: err.message }));
