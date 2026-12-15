@@ -477,24 +477,41 @@ function renderActiveForm() {
     ? `Tersimpan: ${formatDateTime(savedRecord.updatedAt)}`
     : 'Belum disimpan';
 
-  const fieldsHtml = (schema.fields || [])
-    .map((field) => {
-      const val = savedData[field.id] ?? '';
-      const cls = field.full ? 'erm-field full' : 'erm-field';
-      let control = '';
-      if (field.type === 'textarea') {
-        control = `<textarea class="input" name="${escapeHtml(field.id)}" rows="3" placeholder="${escapeHtml(field.placeholder || '')}">${escapeHtml(val)}</textarea>`;
-      } else if (field.type === 'select') {
-        const opts = (field.options || [])
-          .map((opt) => `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
-          .join('');
-        control = `<select class="input" name="${escapeHtml(field.id)}"><option value="">-- Pilih --</option>${opts}</select>`;
-      } else {
-        control = `<input class="input" type="${escapeHtml(field.type || 'text')}" name="${escapeHtml(field.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(field.placeholder || '')}" />`;
-      }
-      return `<div class="${cls}"><label>${escapeHtml(field.label)}</label>${control}</div>`;
-    })
-    .join('');
+  const getPatientAutoVal = (field) => {
+    if (!activePatient || !field.patientField) return '';
+    if (field.patientField === 'jenisKelaminLabel') {
+      return activePatient.jenisKelamin === 'P' ? 'Perempuan' : 'Laki-laki';
+    }
+    return activePatient[field.patientField] || '';
+  };
+
+  const buildControl = (field) => {
+    const val = savedData[field.id] ?? getPatientAutoVal(field);
+    if (field.type === 'textarea') {
+      return `<textarea class="input" name="${escapeHtml(field.id)}" rows="3" placeholder="${escapeHtml(field.placeholder || '')}">${escapeHtml(val)}</textarea>`;
+    }
+    if (field.type === 'select') {
+      const opts = (field.options || [])
+        .map((opt) => `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
+        .join('');
+      return `<select class="input" name="${escapeHtml(field.id)}"><option value="">-- Pilih --</option>${opts}</select>`;
+    }
+    return `<input class="input" type="${escapeHtml(field.type || 'text')}" name="${escapeHtml(field.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(field.placeholder || '')}" />`;
+  };
+
+  let fieldsHtml = '';
+  if (schema.layout === 'official-lines') {
+    fieldsHtml = `<div class="official-lines-list">${(schema.fields || [])
+      .map((field) => `<div class="official-line-row"><label>${escapeHtml(field.label)}</label><span>:</span>${buildControl(field)}</div>`)
+      .join('')}</div>`;
+  } else {
+    fieldsHtml = (schema.fields || [])
+      .map((field) => {
+        const cls = field.full ? 'erm-field full' : 'erm-field';
+        return `<div class="${cls}"><label>${escapeHtml(field.label)}</label>${buildControl(field)}</div>`;
+      })
+      .join('');
+  }
 
   let specialHtml = '';
   if (schema.specialType === 'morse') specialHtml = renderMorseHtml(savedData);
@@ -510,9 +527,10 @@ function renderActiveForm() {
     ? `<div class="signature-box"><div>${escapeHtml(schema.signatureLeft || 'Klien / Orang Tua / Wali')}</div><div class="signature-space"></div><div>( ........................................ )</div></div>`
     : '<div class="signature-box"></div>';
   const sigRightHtml = showRight
-    ? `<div class="signature-box"><div>Ciamis, ....................<br/>${escapeHtml(schema.signatureRight || 'Petugas / Pemeriksa')}</div><div class="signature-space"></div><div>( ........................................ )</div></div>`
+    ? `<div class="signature-box"><div>Ciamis, .................... 20...${schema.signatureRight ? `<br/>${escapeHtml(schema.signatureRight)}` : ''}</div><div class="signature-space"></div><div>( ........................................ )</div></div>`
     : '<div class="signature-box"></div>';
   const sigHtml = !showLeft && !showRight ? '' : `<div class="signature-row">${sigLeftHtml}${sigRightHtml}</div>`;
+  const footerNoteHtml = schema.footerNote ? `<div class="doc-footer-note">${escapeHtml(schema.footerNote)}</div>` : '';
 
   el('formBody').innerHTML = `
     <form id="activeErmForm" class="erm-form-fields">
@@ -521,6 +539,7 @@ function renderActiveForm() {
       ${tableHtml}
       ${specialHtml}
       ${sigHtml}
+      ${footerNoteHtml}
       <div class="erm-form-actions no-print">
         <button type="button" id="btnEditFormSchema" class="btn btn-secondary">Edit Full Form</button>
         <button type="submit" class="btn btn-primary">Simpan Formulir</button>
