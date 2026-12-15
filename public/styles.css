@@ -342,11 +342,23 @@ body {
 .doc-kop {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   border-bottom: 2px solid #0f172a;
   padding-bottom: 8px;
   margin-bottom: 10px;
+}
+
+.doc-kop-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.doc-kop-title {
+  flex: 1;
+  text-align: center;
 }
 
 .doc-kop-title h2 {
