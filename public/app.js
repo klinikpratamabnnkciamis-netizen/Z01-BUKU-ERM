@@ -76,8 +76,8 @@ function applyPaperSize() {
   el('docPaperLabel').textContent = state.paperSize === 'F4' ? 'F4 (215×330 mm)' : 'A4 (210×297 mm)';
 
   const sizeRule = state.paperSize === 'F4' ? '215mm 330mm' : '210mm 297mm';
-  // Margin kanan 2.5 cm (25mm) untuk pembolong kertas saat cetak/PDF
-  el('dynamicPageStyle').textContent = `@media print { @page { size: ${sizeRule}; margin: 14mm 25mm 14mm 14mm; } }`;
+  // Margin kiri 2.5 cm (25mm) untuk pembolong kertas saat cetak/PDF
+  el('dynamicPageStyle').textContent = `@media print { @page { size: ${sizeRule}; margin: 14mm 14mm 14mm 25mm; } }`;
 }
 
 function renderFormNav() {

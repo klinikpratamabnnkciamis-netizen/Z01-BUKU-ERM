@@ -261,8 +261,8 @@ body {
   border-radius: var(--radius);
   width: 100%;
   max-width: 920px;
-  /* Ruang sisi kanan 2,5 cm (25mm) untuk pembolong kertas */
-  padding: 18mm 25mm 18mm 16mm;
+  /* Ruang sisi kiri 2,5 cm (25mm) untuk pembolong kertas */
+  padding: 18mm 16mm 18mm 25mm;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
@@ -291,32 +291,13 @@ body {
   min-height: 330mm;
 }
 
-.corner-box {
-  position: absolute;
-  top: 6mm;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  background: var(--primary);
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
-}
-
-.corner-tl {
-  left: 6mm;
-}
-
-.corner-tr {
-  right: 6mm;
-}
-
 .punch-margin-guide {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
   width: 25mm;
-  border-left: 1.5px dashed #94a3b8;
+  border-right: 1.5px dashed #94a3b8;
   background: repeating-linear-gradient(
     -45deg,
     rgba(148, 163, 184, 0.07),
