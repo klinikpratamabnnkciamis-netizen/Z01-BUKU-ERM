@@ -1,248 +1,3 @@
-const ERM_FORMS = [
-  {
-    key: 'form-01',
-    num: 1,
-    title: 'Absen Rawat Jalan',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Kunjungan', type: 'date' },
-      { id: 'jamDatang', label: 'Jam Datang', type: 'time' },
-      { id: 'poli', label: 'Unit / Poli Tujuan', type: 'text', placeholder: 'Poli Umum / Rehabilitasi' },
-      { id: 'statusKunjungan', label: 'Status Kunjungan', type: 'select', options: ['Baru', 'Lama / Kontrol', 'Rujukan'] },
-      { id: 'petugasPendaftaran', label: 'Petugas Pendaftaran', type: 'text' },
-      { id: 'keterangan', label: 'Keterangan Kehadiran', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-02',
-    num: 2,
-    title: 'Form Hak Dan Kewajiban',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Penjelasan', type: 'date' },
-      { id: 'penerimaInformasi', label: 'Nama Penerima Informasi (Klien/Wali)', type: 'text' },
-      { id: 'hubungan', label: 'Hubungan dengan Klien', type: 'text', placeholder: 'Diri sendiri / Orang tua / Wali' },
-      { id: 'petugasPemberi', label: 'Petugas Pemberi Informasi', type: 'text' },
-      { id: 'ringkasanHak', label: 'Poin Hak Pasien yang Disampaikan', type: 'textarea', full: true, placeholder: 'Mendapat layanan bermutu, kerahasiaan data medis, informasi tindakan...' },
-      { id: 'ringkasanKewajiban', label: 'Poin Kewajiban Pasien yang Disepakati', type: 'textarea', full: true, placeholder: 'Memberi informasi jujur, mematuhi aturan klinik & rencana terapi...' },
-    ],
-  },
-  {
-    key: 'form-03',
-    num: 3,
-    title: 'Form Registrasi',
-    showVisits: false,
-    fields: [
-      { id: 'tanggalRegistrasi', label: 'Tanggal Registrasi', type: 'date' },
-      { id: 'sumberRujukan', label: 'Asal / Sumber Rujukan', type: 'select', options: ['Datang Sendiri (Voluntary)', 'Keluarga', 'Kepolisian / BNN', 'Puskesmas / RS', 'Lainnya'] },
-      { id: 'pendidikan', label: 'Pendidikan Terakhir', type: 'text' },
-      { id: 'pekerjaan', label: 'Pekerjaan', type: 'text' },
-      { id: 'statusPerkawinan', label: 'Status Perkawinan', type: 'select', options: ['Belum Menikah', 'Menikah', 'Cerai'] },
-      { id: 'penanggungJawab', label: 'Nama Wali / Penanggung Jawab', type: 'text' },
-      { id: 'teleponWali', label: 'No. HP Wali / Keluarga', type: 'text' },
-      { id: 'catatanRegistrasi', label: 'Catatan Registrasi', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-04',
-    num: 4,
-    title: 'Surat Pernyataan Klien',
-    showVisits: false,
-    fields: [
-      { id: 'nomorSurat', label: 'Nomor Surat', type: 'text' },
-      { id: 'tanggal', label: 'Tanggal Pernyataan', type: 'date' },
-      { id: 'isiPernyataan', label: 'Isi Pernyataan Klien', type: 'textarea', full: true, placeholder: 'Menyatakan bersedia mengikuti program layanan/rehabilitasi di Klinik Pratama BNNK Ciamis...' },
-      { id: 'saksi', label: 'Nama Saksi / Petugas', type: 'text' },
-      { id: 'catatan', label: 'Keterangan Tambahan', type: 'text' },
-    ],
-  },
-  {
-    key: 'form-05',
-    num: 5,
-    title: 'Surat Pernyataan Klien',
-    showVisits: false,
-    fields: [
-      { id: 'nomorSurat', label: 'Nomor Surat', type: 'text' },
-      { id: 'tanggal', label: 'Tanggal Pernyataan', type: 'date' },
-      { id: 'namaWali', label: 'Nama Keluarga / Wali (jika diwakili)', type: 'text' },
-      { id: 'isiPernyataan', label: 'Isi Pernyataan Lanjutan / Persetujuan', type: 'textarea', full: true, placeholder: 'Pernyataan kesediaan mematuhi tata tertib dan jadwal kontrol...' },
-      { id: 'petugas', label: 'Petugas Pendamping', type: 'text' },
-      { id: 'catatan', label: 'Keterangan Tambahan', type: 'text' },
-    ],
-  },
-  {
-    key: 'form-06',
-    num: 6,
-    title: 'Form Rekam Medis',
-    showVisits: true,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Pemeriksaan', type: 'date' },
-      { id: 'dokter', label: 'Dokter Pemeriksa', type: 'text' },
-      { id: 'riwayatPenyakitDahulu', label: 'Riwayat Penyakit Dahulu', type: 'textarea' },
-      { id: 'riwayatZat', label: 'Riwayat Penggunaan Zat / Obat', type: 'textarea' },
-      { id: 'pemeriksaanUmum', label: 'Status Generalis / Pemeriksaan Umum', type: 'textarea', full: true },
-      { id: 'rencanaLayanan', label: 'Rencana Penatalaksanaan Awal', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-07',
-    num: 7,
-    title: 'Form Risiko Jatuh',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Penilaian', type: 'date' },
-      { id: 'petugas', label: 'Petugas Penilai', type: 'text' },
-      { id: 'caraBerjalan', label: 'Cara Berjalan (Tidak seimbang / sempoyongan)', type: 'select', options: ['Tidak', 'Ya'] },
-      { id: 'alatBantu', label: 'Menggunakan Alat Bantu Jalan', type: 'select', options: ['Tidak', 'Ya'] },
-      { id: 'menopang', label: 'Menopang Saat Akan Duduk', type: 'select', options: ['Tidak', 'Ya'] },
-      { id: 'tingkatRisiko', label: 'Hasil Kategori Risiko Jatuh', type: 'select', options: ['Tidak Berisiko', 'Risiko Rendah', 'Risiko Tinggi'] },
-      { id: 'tindakanPencegahan', label: 'Edukasi & Tindakan Pencegahan', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-08',
-    num: 8,
-    title: 'Catatan Perkembangan',
-    showVisits: true,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Evaluasi', type: 'date' },
-      { id: 'petugas', label: 'Dokter / Konselor / Perawat', type: 'text' },
-      { id: 'ringkasanPerkembangan', label: 'Ringkasan Perkembangan Klien', type: 'textarea', full: true },
-      { id: 'rencanaTindakLanjut', label: 'Rencana Tindak Lanjut', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-09',
-    num: 9,
-    title: 'Form Resume Skrining',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Skrining', type: 'date' },
-      { id: 'instrumen', label: 'Instrumen Skrining', type: 'text', placeholder: 'ASSIST / DAST-10 / Lainnya' },
-      { id: 'skorTotal', label: 'Skor Total', type: 'text' },
-      { id: 'tingkatRisiko', label: 'Kategori Risiko', type: 'select', options: ['Rendah', 'Sedang', 'Tinggi'] },
-      { id: 'zatDominan', label: 'Zat / Keluhan Utama Teridentifikasi', type: 'textarea', full: true },
-      { id: 'rekomendasi', label: 'Rekomendasi Intervensi / Layanan', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-10',
-    num: 10,
-    title: 'Form Torehan Pena Raja',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal', type: 'date' },
-      { id: 'pembimbing', label: 'Pembimbing / Konselor', type: 'text' },
-      { id: 'topikRefleksi', label: 'Topik / Tema Torehan', type: 'text', full: true },
-      { id: 'isiTorehan', label: 'Isi Catatan / Refleksi Klien', type: 'textarea', full: true },
-      { id: 'tanggapanPetugas', label: 'Catatan Umpan Balik Petugas', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-11',
-    num: 11,
-    title: 'BARC',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Penilaian BARC-10', type: 'date' },
-      { id: 'penilai', label: 'Petugas / Konselor', type: 'text' },
-      { id: 'skorBarc', label: 'Total Skor BARC-10', type: 'text', placeholder: 'Skala 10 - 60' },
-      { id: 'kategori', label: 'Interpretasi Modalitas Pemulihan', type: 'select', options: ['Rendah', 'Sedang', 'Baik / Tinggi'] },
-      { id: 'catatanBarc', label: 'Catatan Hasil & Dukungan Pemulihan', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-12',
-    num: 12,
-    title: 'Form Pencatatan Konseling',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Konseling', type: 'date' },
-      { id: 'sesiKe', label: 'Sesi Ke-', type: 'text', placeholder: 'Contoh: Sesi 1' },
-      { id: 'konselor', label: 'Nama Konselor', type: 'text' },
-      { id: 'jenisKonseling', label: 'Jenis Konseling', type: 'select', options: ['Individu', 'Keluarga', 'Kelompok'] },
-      { id: 'masalahUtama', label: 'Topik / Masalah yang Dibahas', type: 'textarea', full: true },
-      { id: 'hasilKonseling', label: 'Hasil Konseling & Komitmen Klien', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-13',
-    num: 13,
-    title: 'Pemeriksaan urine',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Pemeriksaan', type: 'date' },
-      { id: 'petugasLab', label: 'Petugas Pemeriksa', type: 'text' },
-      { id: 'amp', label: 'AMP (Amphetamine)', type: 'select', options: ['Negatif (-)', 'Positif (+)'] },
-      { id: 'met', label: 'MET (Methamphetamine)', type: 'select', options: ['Negatif (-)', 'Positif (+)'] },
-      { id: 'thc', label: 'THC (Cannabis / Ganja)', type: 'select', options: ['Negatif (-)', 'Positif (+)'] },
-      { id: 'mop', label: 'MOP (Morphine / Opiat)', type: 'select', options: ['Negatif (-)', 'Positif (+)'] },
-      { id: 'bzo', label: 'BZO (Benzodiazepine)', type: 'select', options: ['Negatif (-)', 'Positif (+)'] },
-      { id: 'coc', label: 'COC (Cocaine)', type: 'select', options: ['Negatif (-)', 'Positif (+)'] },
-      { id: 'catatanLab', label: 'Catatan Hasil Pemeriksaan Urine', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-14',
-    num: 14,
-    title: 'surat keterangan Rehab',
-    showVisits: false,
-    fields: [
-      { id: 'nomorSurat', label: 'Nomor Surat', type: 'text' },
-      { id: 'tanggal', label: 'Tanggal Terbit', type: 'date' },
-      { id: 'periodeRehab', label: 'Periode Rehabilitasi', type: 'text', placeholder: 'Contoh: Jan - Mar 2026' },
-      { id: 'statusRehab', label: 'Status Layanan', type: 'select', options: ['Sedang Menjalani Rawat Jalan', 'Selesai Program Rawat Jalan', 'Rujuk Rawat Inap'] },
-      { id: 'dokterPenanggungJawab', label: 'Dokter / Kepala Klinik', type: 'text' },
-      { id: 'keterangan', label: 'Keperluan / Keterangan Surat', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-15',
-    num: 15,
-    title: 'URICA',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Penilaian URICA', type: 'date' },
-      { id: 'petugas', label: 'Konselor / Petugas', type: 'text' },
-      { id: 'precontemplation', label: 'Skor Precontemplation', type: 'text' },
-      { id: 'contemplation', label: 'Skor Contemplation', type: 'text' },
-      { id: 'action', label: 'Skor Action', type: 'text' },
-      { id: 'maintenance', label: 'Skor Maintenance', type: 'text' },
-      { id: 'tahapKesiapan', label: 'Tahap Kesiapan Berubah Dominan', type: 'select', options: ['Precontemplation', 'Contemplation', 'Action', 'Maintenance'] },
-      { id: 'catatanUrica', label: 'Catatan Interpretasi URICA', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-16',
-    num: 16,
-    title: 'Whoqol',
-    showVisits: false,
-    fields: [
-      { id: 'tanggal', label: 'Tanggal Penilaian WHOQOL-BREF', type: 'date' },
-      { id: 'petugas', label: 'Petugas / Konselor', type: 'text' },
-      { id: 'domainFisik', label: 'Domain 1: Kesehatan Fisik', type: 'text' },
-      { id: 'domainPsikologis', label: 'Domain 2: Psikologis', type: 'text' },
-      { id: 'domainSosial', label: 'Domain 3: Hubungan Sosial', type: 'text' },
-      { id: 'domainLingkungan', label: 'Domain 4: Lingkungan', type: 'text' },
-      { id: 'catatanWhoqol', label: 'Kesimpulan Kualitas Hidup', type: 'textarea', full: true },
-    ],
-  },
-  {
-    key: 'form-17',
-    num: 17,
-    title: 'surat keteragan rehab',
-    showVisits: false,
-    fields: [
-      { id: 'nomorSurat', label: 'Nomor Surat', type: 'text' },
-      { id: 'tanggal', label: 'Tanggal Terbit', type: 'date' },
-      { id: 'tujuanSurat', label: 'Ditujukan Kepada', type: 'text' },
-      { id: 'statusKeterangan', label: 'Status Keterangan', type: 'select', options: ['Aktif Mengikuti Rehabilitasi', 'Telah Menyelesaikan Program', 'Dalam Masa Pemantauan'] },
-      { id: 'penandatangan', label: 'Pejabat / Dokter Penandatangan', type: 'text' },
-      { id: 'keterangan', label: 'Isi Keterangan Tambahan', type: 'textarea', full: true },
-    ],
-  },
-];
-
 const state = {
   patients: [],
   visits: [],
@@ -424,7 +179,7 @@ function renderPatientDetail(p) {
     <div><strong>NIK:</strong> ${escapeHtml(p.nik || '-')}</div>
     <div><strong>Tgl Lahir:</strong> ${escapeHtml(p.tanggalLahir || '-')}</div>
     <div><strong>Telepon:</strong> ${escapeHtml(p.telepon || '-')}</div>
-    <div><strong>Alergi:</strong> ${escapeHtml(p.alergi || 'Tidak ada')}</div>
+    <div><strong>Alamat:</strong> ${escapeHtml(p.alamat || '-')}</div>
   `;
 }
 
@@ -437,18 +192,235 @@ async function loadPatientForms() {
   }
 }
 
+function renderStaticSectionsHtml(sections) {
+  if (!sections || !sections.length) return '';
+  return `
+    <div class="static-legal-box">
+      ${sections
+        .map(
+          (sec) => `
+          <h4>${escapeHtml(sec.heading)}</h4>
+          <ol>${sec.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ol>
+        `
+        )
+        .join('')}
+    </div>
+  `;
+}
+
+function renderTableHtml(tableCfg, savedData) {
+  if (!tableCfg) return '';
+  let rows = Array.isArray(savedData[tableCfg.id]) ? savedData[tableCfg.id] : [];
+  if (tableCfg.fixedRows) {
+    rows = Array.from({ length: tableCfg.fixedRows }, (_, i) => ({
+      pertemuan: `${tableCfg.rowPrefix || ''}${i + 1}`,
+      ...(rows[i] || {}),
+    }));
+  } else if (rows.length === 0) {
+    rows = [{}];
+  }
+
+  const head = tableCfg.columns.map((c) => `<th>${escapeHtml(c.label)}</th>`).join('');
+  const body = rows
+    .map((row, idx) => {
+      const cells = tableCfg.columns
+        .map((col) => {
+          const val = row[col.key] || '';
+          if (col.readonly) {
+            return `<td><strong>${escapeHtml(val)}</strong><input type="hidden" data-table-row="${idx}" data-table-col="${escapeHtml(col.key)}" value="${escapeHtml(val)}" /></td>`;
+          }
+          if (col.type === 'textarea') {
+            return `<td><textarea class="input" rows="2" data-table-row="${idx}" data-table-col="${escapeHtml(col.key)}">${escapeHtml(val)}</textarea></td>`;
+          }
+          return `<td><input class="input" type="${escapeHtml(col.type || 'text')}" data-table-row="${idx}" data-table-col="${escapeHtml(col.key)}" value="${escapeHtml(val)}" /></td>`;
+        })
+        .join('');
+      return `<tr>${cells}</tr>`;
+    })
+    .join('');
+
+  return `
+    <div class="doc-table-wrap">
+      <table class="doc-table" id="dynamicDocTable" data-table-id="${escapeHtml(tableCfg.id)}">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      ${tableCfg.dynamicRows ? '<button type="button" id="btnAddTableRow" class="btn btn-secondary btn-xs no-print" style="margin-top:6px;">+ Tambah Baris</button>' : ''}
+    </div>
+  `;
+}
+
+const MORSE_ROWS = [
+  { no: 1, label: 'Riwayat jatuh: apakah pasien pernah jatuh dalam 3 bulan terakhir?', opts: [{ t: 'Tidak (0)', v: 0 }, { t: 'Ya (25)', v: 25 }] },
+  { no: 2, label: 'Diagnosa sekunder: apakah pasien memiliki lebih dari satu penyakit?', opts: [{ t: 'Tidak (0)', v: 0 }, { t: 'Ya (15)', v: 15 }] },
+  { no: 3, label: 'Alat bantu jalan', opts: [{ t: 'Bed rest / Dibantu Perawat (0)', v: 0 }, { t: 'Kruk / Tongkat / Walker (15)', v: 15 }, { t: 'Berpegangan benda sekitar (30)', v: 30 }] },
+  { no: 4, label: 'Terapi intravena: apakah saat ini pasien terpasang infus?', opts: [{ t: 'Tidak (0)', v: 0 }, { t: 'Ya (20)', v: 20 }] },
+  { no: 5, label: 'Gaya berjalan / cara berpindah', opts: [{ t: 'Normal / Bed Rest / Immobile (0)', v: 0 }, { t: 'Lemah / tidak bertenaga (10)', v: 10 }, { t: 'Gangguan / Pincang / Diseret (20)', v: 20 }] },
+  { no: 6, label: 'Status Mental', opts: [{ t: 'Menyadari kondisi dirinya (0)', v: 0 }, { t: 'Keterbatasan daya ingat (15)', v: 15 }] },
+];
+
+function morseRiskLabel(total) {
+  if (total > 50) return 'Risiko Tinggi (>50) — Intervensi Pencegahan Jatuh Risiko Tinggi';
+  if (total >= 25) return 'Risiko Rendah (25–50) — Intervensi Pencegahan Jatuh Standar';
+  return 'Tidak Berisiko (0–24) — Perawatan Dasar';
+}
+
+function renderMorseHtml(savedData) {
+  const mData = savedData.morse || {};
+  const rowsHtml = MORSE_ROWS.map((item) => {
+    const cols = [1, 2, 3]
+      .map((s) => {
+        const key = `m_${item.no}_s${s}`;
+        const cur = mData[key] ?? '';
+        const opts = item.opts.map((o) => `<option value="${o.v}" ${String(cur) === String(o.v) ? 'selected' : ''}>${escapeHtml(o.t)}</option>`).join('');
+        return `<td><select class="input morse-select" data-morse-col="${s}" name="${key}"><option value="">-</option>${opts}</select></td>`;
+      })
+      .join('');
+    return `<tr><td class="center">${item.no}</td><td>${escapeHtml(item.label)}</td>${cols}</tr>`;
+  }).join('');
+
+  return `
+    <div class="doc-table-wrap">
+      <table class="doc-table">
+        <thead>
+          <tr><th class="center">No</th><th>Pengkajian Morse Scale</th><th>Skoring 1 (Saat Masuk)</th><th>Skoring 2</th><th>Skoring 3</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    <div id="morseSummary" class="score-summary-box"></div>
+  `;
+}
+
+function updateMorseSummary(formEl) {
+  const box = el('morseSummary');
+  if (!box) return;
+  const totals = [1, 2, 3].map((col) => {
+    let sum = 0;
+    formEl.querySelectorAll(`[data-morse-col="${col}"]`).forEach((sel) => {
+      sum += Number(sel.value || 0);
+    });
+    return `<div><strong>Skoring ${col}:</strong> ${sum} (${morseRiskLabel(sum)})</div>`;
+  });
+  box.innerHTML = totals.join('');
+}
+
+function renderUricaHtml(savedData) {
+  const uData = savedData.urica || {};
+  const rows = URICA_ITEMS.map((text, idx) => {
+    const no = idx + 1;
+    const cur = String(uData[`u_${no}`] || '');
+    const radios = [1, 2, 3, 4, 5]
+      .map((val) => `<label><input type="radio" class="urica-radio" name="u_${no}" value="${val}" ${cur === String(val) ? 'checked' : ''} /> ${val}</label>`)
+      .join('');
+    return `<tr><td class="center">${no}</td><td>${escapeHtml(text)}</td><td><div class="likert-radios">${radios}</div></td></tr>`;
+  }).join('');
+
+  return `
+    <div class="doc-table-wrap">
+      <table class="doc-table">
+        <thead><tr><th class="center">No</th><th>Pernyataan (1=Sangat tdk setuju, 5=Sangat setuju)</th><th class="center">Skor (1–5)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div id="uricaSummary" class="score-summary-box"></div>
+  `;
+}
+
+function updateUricaSummary(formEl) {
+  const box = el('uricaSummary');
+  if (!box) return;
+  const getVal = (n) => {
+    const checked = formEl.querySelector(`input[name="u_${n}"]:checked`);
+    return checked ? Number(checked.value) : 0;
+  };
+  const groups = {
+    pre: [1, 5, 11, 13, 23, 26, 29],
+    kon: [2, 8, 12, 15, 19, 21, 24],
+    aks: [3, 7, 10, 14, 17, 25, 30],
+    pem: [6, 16, 18, 22, 27, 28, 32],
+  };
+  const avg = (arr) => arr.reduce((a, b) => a + getVal(b), 0) / 7;
+  const p = avg(groups.pre);
+  const k = avg(groups.kon);
+  const a = avg(groups.aks);
+  const m = avg(groups.pem);
+  const kesiapan = k + a + m - p;
+  let stage = 'Pre kontemplasi (< 8)';
+  if (kesiapan > 14) stage = 'Pemeliharaan (> 14)';
+  else if (kesiapan >= 11) stage = 'Aksi (11 – 14)';
+  else if (kesiapan >= 8) stage = 'Kontemplasi (8 – 11)';
+
+  box.innerHTML = `
+    <div><strong>Prekontemplasi (÷7):</strong> ${p.toFixed(2)}</div>
+    <div><strong>Kontemplasi (÷7):</strong> ${k.toFixed(2)}</div>
+    <div><strong>Aksi (÷7):</strong> ${a.toFixed(2)}</div>
+    <div><strong>Pemeliharaan (÷7):</strong> ${m.toFixed(2)}</div>
+    <div><strong>Skor Kesiapan:</strong> ${kesiapan.toFixed(2)} — <strong>${stage}</strong></div>
+  `;
+}
+
+function renderWhoqolHtml(savedData) {
+  const wData = savedData.whoqol || {};
+  const rows = WHOQOL_ITEMS.map((item, idx) => {
+    const key = `w_${idx + 1}`;
+    const cur = String(wData[key] || '');
+    const opts = item.labels
+      .map((lbl, i) => {
+        const scoreVal = item.reverse ? 5 - i : i + 1;
+        return `<option value="${scoreVal}" ${cur === String(scoreVal) ? 'selected' : ''}>${scoreVal} - ${escapeHtml(lbl)}</option>`;
+      })
+      .join('');
+    return `<tr><td class="center">${escapeHtml(item.no)}</td><td>${escapeHtml(item.text)}</td><td><select class="input whoqol-select" name="${key}"><option value="">-- Pilih --</option>${opts}</select></td></tr>`;
+  }).join('');
+
+  return `
+    <div class="doc-table-wrap">
+      <table class="doc-table">
+        <thead><tr><th class="center">No</th><th>Pertanyaan WHOQOL-BREF</th><th>Jawaban (1–5)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div id="whoqolSummary" class="score-summary-box"></div>
+  `;
+}
+
+function updateWhoqolSummary(formEl) {
+  const box = el('whoqolSummary');
+  if (!box) return;
+  const val = (qNum) => {
+    const sel = formEl.querySelector(`select[name="w_${qNum}"]`);
+    return sel && sel.value ? Number(sel.value) : 0;
+  };
+  const raw1 = [3, 4, 10, 15, 16, 17, 18].reduce((a, q) => a + val(q), 0);
+  const raw2 = [5, 6, 7, 11, 19, 26].reduce((a, q) => a + val(q), 0);
+  const raw3 = [20, 21, 22].reduce((a, q) => a + val(q), 0);
+  const raw4 = [8, 9, 12, 13, 14, 23, 24, 25].reduce((a, q) => a + val(q), 0);
+
+  const fmt = (tbl, raw) => {
+    const t = tbl[raw];
+    return t ? `Raw ${raw} | 4-20: ${t[0]} | 0-100: ${t[1]}%` : `Raw ${raw} (belum lengkap)`;
+  };
+  box.innerHTML = `
+    <div><strong>Domain 1 (Fisik):</strong> ${fmt(WHOQOL_DOMAIN_TABLES.d1, raw1)}</div>
+    <div><strong>Domain 2 (Psikologis):</strong> ${fmt(WHOQOL_DOMAIN_TABLES.d2, raw2)}</div>
+    <div><strong>Domain 3 (Sosial):</strong> ${fmt(WHOQOL_DOMAIN_TABLES.d3, raw3)}</div>
+    <div><strong>Domain 4 (Lingkungan):</strong> ${fmt(WHOQOL_DOMAIN_TABLES.d4, raw4)}</div>
+  `;
+}
+
 function renderActiveForm() {
   if (!state.selectedPatientId) return;
   const schema = ERM_FORMS.find((f) => f.key === state.activeFormKey) || ERM_FORMS[0];
   const savedRecord = state.formsByKey[schema.key];
   const savedData = (savedRecord && savedRecord.data) || {};
 
-  el('activeFormTitle').textContent = `${schema.num}. ${schema.title}`;
+  el('activeFormTitle').textContent = `${schema.num}. ${schema.docTitle || schema.title}`;
   el('activeFormSavedAt').textContent = savedRecord
     ? `Tersimpan: ${formatDateTime(savedRecord.updatedAt)}`
     : 'Belum disimpan';
 
-  const fieldsHtml = schema.fields
+  const fieldsHtml = (schema.fields || [])
     .map((field) => {
       const val = savedData[field.id] ?? '';
       const cls = field.full ? 'erm-field full' : 'erm-field';
@@ -467,12 +439,23 @@ function renderActiveForm() {
     })
     .join('');
 
+  let specialHtml = '';
+  if (schema.specialType === 'morse') specialHtml = renderMorseHtml(savedData);
+  else if (schema.specialType === 'urica') specialHtml = renderUricaHtml(savedData);
+  else if (schema.specialType === 'whoqol') specialHtml = renderWhoqolHtml(savedData);
+
+  const staticHtml = renderStaticSectionsHtml(schema.staticSections);
+  const tableHtml = renderTableHtml(schema.table, savedData);
+
   el('formBody').innerHTML = `
     <form id="activeErmForm" class="erm-form-fields">
       ${fieldsHtml}
+      ${staticHtml}
+      ${tableHtml}
+      ${specialHtml}
       <div class="signature-row">
         <div class="signature-box">
-          <div>Klien / Wali</div>
+          <div>Klien / Orang Tua / Wali</div>
           <div class="signature-space"></div>
           <div>( ........................................ )</div>
         </div>
@@ -488,13 +471,75 @@ function renderActiveForm() {
     </form>
   `;
 
-  el('activeErmForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = {};
-    for (const [k, v] of formData.entries()) {
-      data[k] = String(v);
+  const formEl = el('activeErmForm');
+
+  if (schema.table && schema.table.dynamicRows) {
+    const addBtn = el('btnAddTableRow');
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        const tbody = el('dynamicDocTable').querySelector('tbody');
+        const idx = tbody.querySelectorAll('tr').length;
+        const cells = schema.table.columns
+          .map((col) => {
+            if (col.type === 'textarea') {
+              return `<td><textarea class="input" rows="2" data-table-row="${idx}" data-table-col="${escapeHtml(col.key)}"></textarea></td>`;
+            }
+            return `<td><input class="input" type="${escapeHtml(col.type || 'text')}" data-table-row="${idx}" data-table-col="${escapeHtml(col.key)}" /></td>`;
+          })
+          .join('');
+        tbody.insertAdjacentHTML('beforeend', `<tr>${cells}</tr>`);
+      });
     }
+  }
+
+  if (schema.specialType === 'morse') {
+    updateMorseSummary(formEl);
+    formEl.querySelectorAll('.morse-select').forEach((s) => s.addEventListener('change', () => updateMorseSummary(formEl)));
+  } else if (schema.specialType === 'urica') {
+    updateUricaSummary(formEl);
+    formEl.querySelectorAll('.urica-radio').forEach((r) => r.addEventListener('change', () => updateUricaSummary(formEl)));
+  } else if (schema.specialType === 'whoqol') {
+    updateWhoqolSummary(formEl);
+    formEl.querySelectorAll('.whoqol-select').forEach((s) => s.addEventListener('change', () => updateWhoqolSummary(formEl)));
+  }
+
+  formEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {};
+
+    (schema.fields || []).forEach((f) => {
+      const inp = formEl.elements[f.id];
+      if (inp) data[f.id] = String(inp.value || '');
+    });
+
+    if (schema.table) {
+      const tbody = el('dynamicDocTable').querySelector('tbody');
+      data[schema.table.id] = Array.from(tbody.querySelectorAll('tr')).map((tr) => {
+        const rowObj = {};
+        tr.querySelectorAll('[data-table-col]').forEach((inp) => {
+          rowObj[inp.dataset.tableCol] = String(inp.value || '');
+        });
+        return rowObj;
+      });
+    }
+
+    if (schema.specialType === 'morse') {
+      data.morse = {};
+      formEl.querySelectorAll('.morse-select').forEach((s) => {
+        data.morse[s.name] = s.value;
+      });
+    } else if (schema.specialType === 'urica') {
+      data.urica = {};
+      formEl.querySelectorAll('.urica-radio:checked').forEach((r) => {
+        data.urica[r.name] = r.value;
+      });
+    } else if (schema.specialType === 'whoqol') {
+      data.whoqol = {};
+      formEl.querySelectorAll('.whoqol-select').forEach((s) => {
+        data.whoqol[s.name] = s.value;
+      });
+    }
+
     try {
       const res = await api('/api/forms', {
         method: 'PUT',
