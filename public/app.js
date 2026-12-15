@@ -455,6 +455,7 @@ function getActiveSchema(formKey) {
     fields: Array.isArray(ov.fields) ? ov.fields : base.fields,
     staticSections: Array.isArray(ov.staticSections) ? ov.staticSections : base.staticSections,
     table: ov.table && ov.table.columns && ov.table.columns.length ? ov.table : base.table,
+    showSignature: ov.showSignature !== undefined ? ov.showSignature : base.showSignature,
     signatureLeft: ov.signatureLeft !== undefined ? ov.signatureLeft : base.signatureLeft,
     signatureRight: ov.signatureRight !== undefined ? ov.signatureRight : base.signatureRight,
   };
@@ -500,12 +501,7 @@ function renderActiveForm() {
   const staticHtml = renderStaticSectionsHtml(schema.staticSections);
   const tableHtml = renderTableHtml(schema.table, savedData);
 
-  el('formBody').innerHTML = `
-    <form id="activeErmForm" class="erm-form-fields">
-      ${fieldsHtml}
-      ${staticHtml}
-      ${tableHtml}
-      ${specialHtml}
+  const sigHtml = schema.showSignature === false ? '' : `
       <div class="signature-row">
         <div class="signature-box">
           <div>${escapeHtml(schema.signatureLeft || 'Klien / Orang Tua / Wali')}</div>
@@ -517,7 +513,15 @@ function renderActiveForm() {
           <div class="signature-space"></div>
           <div>( ........................................ )</div>
         </div>
-      </div>
+      </div>`;
+
+  el('formBody').innerHTML = `
+    <form id="activeErmForm" class="erm-form-fields">
+      ${fieldsHtml}
+      ${staticHtml}
+      ${tableHtml}
+      ${specialHtml}
+      ${sigHtml}
       <div class="erm-form-actions no-print">
         <button type="button" id="btnEditFormSchema" class="btn btn-secondary">Edit Full Form</button>
         <button type="submit" class="btn btn-primary">Simpan Formulir</button>
@@ -860,6 +864,7 @@ function openFormEditor() {
   state.editorTableMeta = schema.table ? { ...schema.table } : null;
   state.editorTableCols = schema.table ? schema.table.columns.map((c) => ({ ...c })) : [];
 
+  el('editorShowSig').checked = schema.showSignature !== false;
   el('editorSigLeft').value = schema.signatureLeft || 'Klien / Orang Tua / Wali';
   el('editorSigRight').value = schema.signatureRight || 'Petugas / Pemeriksa';
 
@@ -1074,6 +1079,7 @@ function bindEvents() {
         fields: state.editorFields.filter((f) => f.label && f.label.trim()),
         staticSections: state.editorStaticSections,
         table: tablePayload,
+        showSignature: el('editorShowSig').checked,
         signatureLeft: el('editorSigLeft').value.trim(),
         signatureRight: el('editorSigRight').value.trim(),
       };

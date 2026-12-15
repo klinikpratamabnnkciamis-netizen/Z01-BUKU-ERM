@@ -325,15 +325,21 @@
           <div id="editorTableColsList" class="editor-fields-list"></div>
         </div>
 
-        <div class="editor-sig-grid">
-          <label class="editor-block">
-            <span>Tanda Tangan Kiri</span>
-            <input id="editorSigLeft" class="input" placeholder="Klien / Orang Tua / Wali" />
+        <div class="editor-block">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--primary);cursor:pointer;">
+            <input type="checkbox" id="editorShowSig" checked />
+            Tampilkan Blok Tanda Tangan
           </label>
-          <label class="editor-block">
-            <span>Tanda Tangan Kanan</span>
-            <input id="editorSigRight" class="input" placeholder="Petugas / Pemeriksa" />
-          </label>
+          <div class="editor-sig-grid">
+            <label class="editor-block">
+              <span>Tanda Tangan Kiri</span>
+              <input id="editorSigLeft" class="input" placeholder="Klien / Orang Tua / Wali" />
+            </label>
+            <label class="editor-block">
+              <span>Tanda Tangan Kanan</span>
+              <input id="editorSigRight" class="input" placeholder="Petugas / Pemeriksa" />
+            </label>
+          </div>
         </div>
       </div>
       <div class="modal-footer" style="justify-content:space-between;margin-top:14px;">

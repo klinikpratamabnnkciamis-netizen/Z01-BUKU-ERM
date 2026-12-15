@@ -536,6 +536,7 @@ function handleApi(req, res, urlObj) {
               })),
             staticSections,
             table,
+            showSignature: body.showSignature !== undefined ? Boolean(body.showSignature) : true,
             signatureLeft: body.signatureLeft !== undefined ? sanitizeText(body.signatureLeft) : undefined,
             signatureRight: body.signatureRight !== undefined ? sanitizeText(body.signatureRight) : undefined,
             updatedAt: new Date().toISOString(),
